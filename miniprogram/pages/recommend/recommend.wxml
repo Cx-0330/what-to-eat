@@ -1,0 +1,256 @@
+<!-- 一键推荐页：1 主推 + 2 备选 + 其余折叠 -->
+<view class="container">
+
+  <!-- 顶部：餐段 + 数据来源 -->
+  <view class="topbar rise">
+    <text class="topbar-meal">{{mealText}}</text>
+    <text class="topbar-sep">·</text>
+    <text class="topbar-count">{{total}} 道候选</text>
+  </view>
+
+  <!-- 本次筛选条：只影响这一次，不写入口味档案 -->
+  <view class="filter-bar rise rise--1">
+    <view class="filter-head tap" hover-class="tap--hover" hover-stay-time="80" bindtap="onToggleFilter">
+      <view class="filter-head-left">
+        <text class="filter-label">{{narrowed ? '本次筛选' : '筛选一下'}}</text>
+        <!-- 条件多了会很长：允许换行，不要单行省略号截断
+             （截断后用户看不出自己到底勾了什么，等于没有反馈） -->
+        <text class="filter-summary" wx:if="{{narrowed}}">{{filterSummary}}</text>
+        <text class="filter-summary filter-summary--none" wx:else>按预算 / 风味 / 吃法挑</text>
+      </view>
+      <text class="filter-arrow">{{filterOpen ? '▲' : '▼'}}</text>
+    </view>
+
+    <!-- wx:if 每次新建节点，slide-down 天然重播 -->
+    <view class="filter-body slide-down" wx:if="{{filterOpen}}">
+      <view class="filter-group">
+        <text class="filter-group-title">哪一餐（可多选，全不勾 = 全时段）</text>
+        <view class="chips">
+          <view
+            class="chip tap {{mealPicked[item.value] ? 'chip--on' : ''}}"
+            hover-class="tap--hover" hover-stay-time="80"
+            wx:for="{{mealOpts}}"
+            wx:key="value"
+            data-value="{{item.value}}"
+            bindtap="onToggleMeal"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="filter-group">
+        <text class="filter-group-title">在哪个片区（可多选，全不勾 = 不限）</text>
+        <view class="chips">
+          <view
+            class="chip tap {{locationPicked[item.value] ? 'chip--on' : ''}}"
+            hover-class="tap--hover" hover-stay-time="80"
+            wx:for="{{locationOpts}}"
+            wx:key="value"
+            data-value="{{item.value}}"
+            bindtap="onToggleLocation"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="filter-group" wx:for="{{filterGroups}}" wx:key="key">
+        <text class="filter-group-title">{{item.title}}</text>
+        <view class="chips">
+          <view
+            class="chip tap {{item.picked[opt.key] ? 'chip--on' : ''}}"
+            hover-class="tap--hover" hover-stay-time="80"
+            wx:for="{{item.opts}}"
+            wx:for-item="opt"
+            wx:key="key"
+            data-field="{{item.key}}"
+            data-value="{{opt.raw}}"
+            bindtap="onPickFilter"
+          >{{opt.label}}</view>
+        </view>
+      </view>
+
+      <view class="filter-group">
+        <text class="filter-group-title">主食</text>
+        <view class="chips">
+          <view
+            class="chip tap {{staplePicked[item.value] ? 'chip--on' : ''}}"
+            hover-class="tap--hover" hover-stay-time="80"
+            wx:for="{{stapleOpts}}"
+            wx:key="value"
+            data-value="{{item.value}}"
+            bindtap="onToggleStaple"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="filter-group">
+        <text class="filter-group-title">想吃什么味道（可多选）</text>
+        <view class="chips">
+          <view
+            class="chip tap {{flavorPicked[item.value] ? 'chip--on' : ''}}"
+            hover-class="tap--hover" hover-stay-time="80"
+            wx:for="{{flavorOpts}}"
+            wx:key="value"
+            data-value="{{item.value}}"
+            bindtap="onToggleFlavor"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="filter-group">
+        <text class="filter-group-title">想怎么吃（可多选）</text>
+        <view class="chips">
+          <view
+            class="chip tap {{eatPicked[item.value] ? 'chip--on' : ''}}"
+            hover-class="tap--hover" hover-stay-time="80"
+            wx:for="{{eatOpts}}"
+            wx:key="value"
+            data-value="{{item.value}}"
+            bindtap="onToggleEat"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="filter-foot">
+        <text class="filter-note">只影响这一次，不会改你的口味档案</text>
+        <button class="filter-clear tap" hover-class="tap--hover" wx:if="{{narrowed}}" bindtap="onClearFilter">清除筛选</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="card fade-in" wx:if="{{loading}}">
+    <view class="loading-text">正在挑今天吃森么…</view>
+  </view>
+
+  <!-- 候选池全灭：必须给出可执行的下一步，不能只说"没有" -->
+  <view class="card card--empty rise" wx:if="{{!loading && emptyMsg}}">
+    <view class="empty-title">{{narrowed ? '这个条件下没有菜' : '今天没有可推的菜'}}</view>
+    <view class="empty-msg">{{emptyMsg}}</view>
+
+    <view class="why-block" wx:if="{{whyCounts}}">
+      <text class="why-title">过滤原因</text>
+      <view class="why-row" wx:for="{{whyCounts}}" wx:key="key">
+        <text class="why-label">{{item.label}}</text>
+        <text class="why-count">{{item.count}} 道</text>
+      </view>
+    </view>
+
+    <!-- 若是本次筛选筛空的，一键清除最直接；不要再让用户跑口味设置页 -->
+    <button class="btn btn--go tap" hover-class="tap--hover" wx:if="{{narrowed}}" bindtap="onClearFilter">清除筛选，看全部</button>
+    <button class="btn btn--go tap" hover-class="tap--hover" wx:else bindtap="onGoTaste">重选条件</button>
+  </view>
+
+  <!-- 主推：swapClass 交替让「换一个」有一次明确切换 -->
+  <view class="main-card {{swapClass}}" wx:if="{{!loading && main}}">
+    <view class="main-tag-row">
+      <view class="main-tag">今天就吃这个</view>
+      <text class="main-src" wx:if="{{main.isUgc}}">同学投稿</text>
+    </view>
+
+    <!-- UGC 投稿图：cloud:// fileID 可直接给 image src；没有图就不占位 -->
+    <image class="main-photo" wx:if="{{main.image}}" src="{{main.image}}" mode="aspectFill" />
+
+    <view class="main-name">{{main.name}}</view>
+
+    <view class="main-meta">
+      <text class="meta-item">{{main.stall}}</text>
+      <text class="meta-dot">·</text>
+      <text class="meta-item">{{main.location}}</text>
+    </view>
+
+    <view class="main-facts">
+      <view class="fact">
+        <text class="fact-num">¥{{main.price}}</text>
+        <text class="fact-label">价格</text>
+      </view>
+      <view class="fact">
+        <text class="fact-num">{{main.spicyText}}</text>
+        <text class="fact-label">辣度</text>
+      </view>
+      <view class="fact">
+        <text class="fact-num">{{main.meat}}</text>
+        <text class="fact-label">荤素</text>
+      </view>
+      <view class="fact" wx:if="{{main.calories}}">
+        <text class="fact-num">{{main.calories}}</text>
+        <text class="fact-label">千卡</text>
+      </view>
+    </view>
+
+    <!-- 推荐理由：让人信服"它真的在思考" -->
+    <view class="why-list">
+      <text class="why-item" wx:for="{{main.why}}" wx:key="*this">· {{item}}</text>
+    </view>
+
+    <view class="tags" wx:if="{{main.tags.length}}">
+      <text class="tag" wx:for="{{main.tags}}" wx:key="*this">{{item}}</text>
+    </view>
+
+    <!-- 备注副标题：note 里是「按人头收费 / 套餐价 / 辣油自选」这类关键补充，
+         不该被藏起来——尤其高价菜（自助、烧烤套餐）只标价格会吓退或误导用户。 -->
+    <view class="main-note" wx:if="{{main.note}}">
+      <text class="main-note-text">{{main.note}}</text>
+    </view>
+
+    <view class="main-actions">
+      <button class="act act--primary tap" hover-class="tap--hover" bindtap="onEat" loading="{{recording}}" disabled="{{recording}}">
+        就吃这个
+      </button>
+      <button class="act act--ghost tap" hover-class="tap--hover" bindtap="onShuffle">换一个</button>
+    </view>
+
+    <!-- 二值反馈 -->
+    <view class="fb-row">
+      <text class="fb-hint">吃过之后觉得？</text>
+      <view class="fb-btns">
+        <view class="fb-btn tap {{eatenFeedback === 'up' ? 'fb-btn--on' : ''}}"
+              hover-class="tap--hover" hover-stay-time="80"
+              data-fb="up" bindtap="onFeedback">👍 好吃</view>
+        <view class="fb-btn tap {{eatenFeedback === 'down' ? 'fb-btn--on' : ''}}"
+              hover-class="tap--hover" hover-stay-time="80"
+              data-fb="down" bindtap="onFeedback">👎 一般</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 放宽提示：不能偷偷放，必须明说 -->
+  <view class="relax-bar" wx:if="{{!loading && relaxedMsg}}">
+    <text>{{relaxedMsg}}</text>
+  </view>
+
+  <!-- 备选 -->
+  <view class="alts" wx:if="{{!loading && alts.length}}">
+    <view class="section-title">也可以考虑</view>
+    <view class="alt-card item-in" wx:for="{{alts}}" wx:key="id"
+          style="animation-delay: {{0.12 + index * 0.08}}s">
+      <view class="alt-left">
+        <text class="alt-name">{{item.name}}</text>
+        <text class="alt-meta">{{item.stall}} · ¥{{item.price}} · {{item.spicyText}}</text>
+        <text class="alt-why" wx:if="{{item.why.length}}">{{item.why[0]}}</text>
+      </view>
+      <text class="alt-score">{{item.score}}</text>
+    </view>
+  </view>
+
+  <!-- 折叠区 -->
+  <view class="others-toggle tap" hover-class="tap--hover" hover-stay-time="80"
+        wx:if="{{!loading && others.length}}" bindtap="onToggleOthers">
+    <text>{{showOthers ? '收起' : '还有 ' + others.length + ' 道'}}</text>
+    <text class="chevron">{{showOthers ? '▲' : '▼'}}</text>
+  </view>
+
+  <view class="others fade-in" wx:if="{{!loading && showOthers && others.length}}">
+    <view class="other-row" wx:for="{{others}}" wx:key="id">
+      <text class="other-name">{{item.name}}</text>
+      <text class="other-meta">{{item.stall}}</text>
+      <text class="other-price">¥{{item.price}}</text>
+    </view>
+  </view>
+
+  <!-- 底部：数据来源 + 重选条件入口。
+       第 7 模块起取消前置口味问卷，这里改成带当前条件回筛选标签页。 -->
+  <view class="foot">
+    <text class="foot-src">数据来源：{{sourceText}}</text>
+    <text class="foot-link tap" hover-class="tap--hover" bindtap="onGoTaste">重选条件 →</text>
+  </view>
+
+</view>

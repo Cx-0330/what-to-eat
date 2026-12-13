@@ -1,0 +1,151 @@
+<!-- 管理员页：环境 / 地基自检 / 数据量。由原首页整体迁入 -->
+<view class="container admin">
+
+  <view class="card hero rise">
+    <view class="hero-tag">ADMIN</view>
+    <view class="title">环境与自检</view>
+    <view class="subtitle">前后端地基信息 · 仅管理员使用</view>
+  </view>
+
+  <view class="card rise rise--1">
+    <view class="card-head">
+      <text class="card-title">环境</text>
+      <text class="card-sub">{{baseInfo}}</text>
+    </view>
+    <view class="row">
+      <text class="row-label">云开发环境</text>
+      <text class="row-value row-value--{{envState}}">{{envId}}</text>
+    </view>
+    <view class="env-tip" wx:if="{{envState === 'ok'}}">
+      环境已连接。核对 ID 请在开发者工具「云开发 → 设置 → 环境设置」里看，无需复制。
+    </view>
+    <view class="env-tip" wx:if="{{envState === 'placeholder'}}">
+      还没配好，所以现在用的是「本地兜底」：口味和记录存本机，菜品用内置示例数据。
+      功能都能跑通，但同学之间不会同步。
+    </view>
+    <view class="env-tip env-tip--error" wx:elif="{{envState === 'error'}}">
+      ID 填了但初始化失败，点上面那行可复制核对；常见原因是 ID 拼错或云开发还没开通。
+    </view>
+  </view>
+
+  <view class="card rise rise--2">
+    <view class="card-head">
+      <text class="card-title">自检项</text>
+      <text class="card-sub">{{checking ? '检查中…' : '已完成'}}</text>
+    </view>
+
+    <view class="check-row item-in" wx:for="{{checks}}" wx:key="key"
+          style="animation-delay: {{index * 0.07}}s">
+      <view class="check-left">
+        <view class="dot dot--{{item.status}}"></view>
+        <text class="check-label">{{item.label}}</text>
+      </view>
+      <text class="check-detail">{{item.detail}}</text>
+    </view>
+
+    <view wx:if="{{checks.length === 0}}" class="hint">正在检查…</view>
+  </view>
+
+  <view class="card rise rise--3">
+    <view class="card-head">
+      <text class="card-title">数据量</text>
+    </view>
+    <view class="stats">
+      <view class="stat">
+        <text class="stat-num">{{dishCount}}</text>
+        <text class="stat-label">菜品</text>
+      </view>
+      <view class="stat">
+        <text class="stat-num">{{shopCount}}</text>
+        <text class="stat-label">店铺</text>
+      </view>
+      <view class="stat">
+        <text class="stat-num">{{userCount}}</text>
+        <text class="stat-label">用户</text>
+      </view>
+      <view class="stat">
+        <text class="stat-num">{{tasteCount}}</text>
+        <text class="stat-label">口味档案</text>
+      </view>
+      <view class="stat">
+        <text class="stat-num">{{recordCount}}</text>
+        <text class="stat-label">吃过记录</text>
+      </view>
+    </view>
+
+    <!-- 换完菜单还显示旧菜时，先看这一行：它说的是推荐页实际读到的数据 -->
+    <view class="row">
+      <text class="row-label">推荐页读到的菜品</text>
+      <text class="row-value">{{dishLoaded}} 条 · {{dishSourceText}}</text>
+    </view>
+    <view class="hint" wx:if="{{dishLegacy}}">
+      检测到还有「没有 status 字段」的旧菜单文档。读取层已兼容，但建议点下面的
+      「迁移旧菜单」把它们补成 approved，之后查询只走一条路径。
+    </view>
+    <view class="hint">
+      这一行是推荐页真正在用的一份（只含在售且审核通过）；上面「菜品」是云端集合的原始行数。
+      两个数不相等有几种正常情况：停售留档（available=否，合并/下架时故意留的）、
+      待审核的投稿、或者旧菜单没清干净。分辨方法：去控制台看 id 段 —— d0 开头是旧示例数据，
+      d1 开头是现在的菜单，UGC 投稿是系统生成的随机 id。
+    </view>
+    <button class="btn btn--fix tap" hover-class="tap--hover" bindtap="onClearDishCache"
+            loading="{{clearingCache}}" disabled="{{clearingCache}}">
+      清空本地菜单缓存
+    </button>
+  </view>
+
+  <!-- UGC 审核摘要：待审数量 + 管理员入口 + 迁移入口 -->
+  <view class="card rise rise--4">
+    <view class="card-head">
+      <text class="card-title">UGC 共建</text>
+      <text class="card-sub">{{ugcLoading ? '读取中…' : (isAdmin ? '管理员' : '普通用户')}}</text>
+    </view>
+
+    <view class="ugc-stats">
+      <view class="ugc-stat">
+        <text class="ugc-num">{{pendingShops}}</text>
+        <text class="ugc-label">待审店铺</text>
+      </view>
+      <view class="ugc-stat">
+        <text class="ugc-num ugc-num--accent">{{pendingDishes}}</text>
+        <text class="ugc-label">待审菜品</text>
+      </view>
+    </view>
+
+    <view class="hint" wx:if="{{ugcError}}">{{ugcError}}</view>
+    <view class="hint" wx:else>
+      机审只拦明显违规，人工通过前投稿不会出现在推荐里。
+      审核入口在我的投稿页 / 这里，权限由云函数按 openid 判定。
+    </view>
+
+    <button class="btn btn--fix tap" hover-class="tap--hover" wx:if="{{isAdmin}}"
+            bindtap="onGoReview">
+      进入内容审核台
+    </button>
+    <button class="btn tap" hover-class="tap--hover" wx:if="{{isAdmin && !ugcError}}"
+            bindtap="onMigrateUgc" loading="{{migrating}}" disabled="{{migrating}}">
+      迁移旧菜单 / 初始化 UGC 集合
+    </button>
+
+    <view class="openid" wx:if="{{openid}}">
+      <text class="openid-label">我的 openid（配 ADMIN_OPENIDS 用）</text>
+      <text class="openid-value">{{openid}}</text>
+    </view>
+  </view>
+
+  <button class="btn tap" hover-class="tap--hover" bindtap="onRetry"
+          loading="{{checking}}" disabled="{{checking}}">
+    重新检查
+  </button>
+
+  <!-- 集合不存在时给一个一键创建的入口，省得去控制台手点 -->
+  <button class="btn btn--fix tap" hover-class="tap--hover" wx:if="{{needInitDb}}" bindtap="onInitDb"
+          loading="{{initing}}" disabled="{{initing}}">
+    一键创建全部集合
+  </button>
+
+  <view class="foot hint rise rise--4">
+    {{needInitDb ? '先把集合建起来，推荐页和投稿功能才能跑。' : '自检全绿说明地基没问题。'}}
+  </view>
+
+</view>

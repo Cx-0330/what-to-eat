@@ -1,0 +1,9 @@
+# 菜单录屏提取 bundle patch。
+#
+# 一行 Host 挂载插件：注册 /menu-extract/api/* 的读取与动作路由；
+# Client 半边（package.json 的 dsh.client 声明）加侧边栏入口与主面板。
+- insert:
+    - id: menu-extract
+      name: '@local/menu-extract'
+      config:
+        workspace: 'D:\\toor\\work on dsh\\what-to-eat'

@@ -1,0 +1,147 @@
+<!-- 内容审核台：管理员处理 pending 的店铺与菜品 -->
+<view class="container review">
+
+  <view class="rev-hero rise">
+    <view class="rev-kicker">ADMIN · 内容审核</view>
+    <view class="rev-title">审核台</view>
+    <view class="rev-sub">机审只拦明显违规，上线与否由人决定</view>
+  </view>
+
+  <!-- 云开发未配置 -->
+  <view class="card card--warn rise rise--1" wx:if="{{!ready}}">
+    <view class="warn-title">审核台不可用</view>
+    <view class="warn-body">{{error}}</view>
+    <button class="btn btn--ghost tap" hover-class="tap--hover" bindtap="onGoAdmin">去管理员页 →</button>
+  </view>
+
+  <!-- 无权限 -->
+  <view class="card card--warn rise rise--1" wx:if="{{ready && !loading && !isAdmin && error}}">
+    <view class="warn-title">需要管理员权限</view>
+    <view class="warn-body">{{error}}</view>
+    <view class="whoami" wx:if="{{openid}}">
+      <text class="whoami-label">我的 openid</text>
+      <text class="whoami-value">{{openid}}</text>
+      <text class="whoami-tip">
+        把它加进云函数环境变量 ADMIN_OPENIDS（多个用逗号分隔），或在 users 集合里把
+        role 改成 admin，然后重新进入本页。步骤见 docs/13。
+      </text>
+    </view>
+    <button class="btn btn--ghost tap" hover-class="tap--hover" bindtap="onRetry">重新检查权限</button>
+  </view>
+
+  <block wx:if="{{ready && isAdmin}}">
+    <view class="rev-tabs rise rise--2">
+      <view class="rev-tab tap {{tab === 'dishes' ? 'rev-tab--on' : ''}}"
+            hover-class="tap--hover" data-tab="dishes" bindtap="onTab">
+        待审菜品 {{dishes.length}}
+      </view>
+      <view class="rev-tab tap {{tab === 'shops' ? 'rev-tab--on' : ''}}"
+            hover-class="tap--hover" data-tab="shops" bindtap="onTab">
+        待审店铺 {{shops.length}}
+      </view>
+    </view>
+
+    <view class="hint rev-loading" wx:if="{{loading}}">正在读待审内容…</view>
+
+    <!-- ── 菜品 ── -->
+    <block wx:if="{{tab === 'dishes'}}">
+      <view class="rev-card rise" wx:for="{{dishes}}" wx:key="id">
+        <image
+          wx:if="{{item.cover}}"
+          class="rev-cover"
+          src="{{item.cover}}"
+          mode="aspectFill"
+          data-index="{{index}}"
+          data-kind="dishes"
+          bindtap="onPreview"
+        />
+        <!-- 第 2/3 张也必须能点开：审核员要看全，不能只看封面 -->
+        <view class="rev-thumbs" wx:if="{{item.restImages.length}}">
+          <image
+            wx:for="{{item.restImages}}"
+            wx:for-item="imgSrc"
+            wx:for-index="imgIndex"
+            wx:key="*this"
+            class="rev-thumb"
+            src="{{imgSrc}}"
+            mode="aspectFill"
+            data-kind="dishes"
+            data-index="{{index}}"
+            data-img="{{imgIndex}}"
+            bindtap="onPreviewImg"
+          />
+        </view>
+        <view class="rev-body">
+          <view class="rev-row-top">
+            <text class="rev-name">{{item.dish_name}}</text>
+            <text class="rev-price">¥{{item.price}}</text>
+          </view>
+          <view class="rev-shop">
+            <text class="rev-shop-name">{{item.shop_name}}</text>
+            <text class="rev-shop-flag {{item.shop_approved ? 'rev-shop-flag--ok' : ''}}">
+              {{item.shop_approved ? '店铺已通过' : '店铺待审核'}}
+            </text>
+          </view>
+          <text class="rev-meta">{{item.meta}}</text>
+          <view class="rev-tags" wx:if="{{item.tags.length}}">
+            <text class="rev-tag" wx:for="{{item.tags}}" wx:for-item="t" wx:key="*this">{{t}}</text>
+          </view>
+          <text class="rev-allergen" wx:if="{{item.allergenText}}">
+            含过敏原：{{item.allergenText}}
+          </text>
+          <text class="rev-note" wx:if="{{item.note}}">备注：{{item.note}}</text>
+          <text class="rev-owner">{{item.timeText}} · {{item.owner}}</text>
+
+          <view class="rev-actions">
+            <button class="rev-btn rev-btn--ok tap" hover-class="tap--hover"
+                    data-kind="dishes" data-id="{{item.id}}" bindtap="onApprove"
+                    loading="{{actingId === item.id}}" disabled="{{actingId === item.id}}">通过</button>
+            <button class="rev-btn rev-btn--no tap" hover-class="tap--hover"
+                    data-kind="dishes" data-id="{{item.id}}" bindtap="onReject"
+                    disabled="{{actingId === item.id}}">驳回</button>
+          </view>
+        </view>
+      </view>
+
+      <view class="rev-empty" wx:if="{{!loading && !dishes.length}}">
+        <text class="rev-empty-title">没有待审菜品</text>
+        <text class="rev-empty-sub">新投稿会出现在这里</text>
+      </view>
+    </block>
+
+    <!-- ── 店铺 ── -->
+    <block wx:if="{{tab === 'shops'}}">
+      <view class="rev-card rise" wx:for="{{shops}}" wx:key="id">
+        <view class="rev-body rev-body--full">
+          <view class="rev-row-top">
+            <text class="rev-name">{{item.shop_name}}</text>
+            <text class="rev-price">{{item.area}}</text>
+          </view>
+          <text class="rev-meta">{{item.address}}</text>
+          <text class="rev-meta" wx:if="{{item.location_name}}">地图选点：{{item.location_name}}</text>
+          <text class="rev-meta" wx:if="{{item.lat}}">坐标：{{item.lat}}, {{item.lng}}</text>
+          <text class="rev-owner">{{item.timeText}} · {{item.owner}}</text>
+
+          <view class="rev-actions">
+            <button class="rev-btn rev-btn--ok tap" hover-class="tap--hover"
+                    data-kind="shops" data-id="{{item.id}}" bindtap="onApprove"
+                    loading="{{actingId === item.id}}" disabled="{{actingId === item.id}}">通过</button>
+            <button class="rev-btn rev-btn--no tap" hover-class="tap--hover"
+                    data-kind="shops" data-id="{{item.id}}" bindtap="onReject"
+                    disabled="{{actingId === item.id}}">驳回</button>
+          </view>
+        </view>
+      </view>
+
+      <view class="rev-empty" wx:if="{{!loading && !shops.length}}">
+        <text class="rev-empty-title">没有待审店铺</text>
+        <text class="rev-empty-sub">用户新建的店铺会出现在这里，审核通过后才能被挂菜</text>
+      </view>
+    </block>
+
+    <view class="rev-note-foot hint">
+      驳回店铺时，该店名下已通过的菜品会一起下架；重新通过店铺不会自动恢复菜品，需要逐条复核。
+    </view>
+  </block>
+
+</view>

@@ -1,0 +1,45 @@
+<!-- 首页：给用户看的极简入口。点「今天吃森么」→ 筛选标签页 → 推荐页 -->
+<view class="container home">
+
+  <!-- 头版：品牌 + 餐段问候。入场动画走 .rise + 错峰，纯 CSS 驱动 -->
+  <view class="hero rise">
+    <image class="logo" src="/images/logo.png" mode="aspectFit" />
+    <view class="brand">今天吃森么</view>
+    <view class="greeting">{{greeting}}</view>
+    <view class="greeting-sub">{{greetingSub}}</view>
+  </view>
+
+  <!-- 主 CTA：整个页面唯一的高亮块，「今天吃森么」+ 箭头。
+       静态柔光，不再有循环呼吸动画。点击先进筛选标签页。 -->
+  <view class="cta-wrap rise rise--1">
+    <button class="cta tap" hover-class="tap--hover" bindtap="onGoPick">
+      <text class="cta-label">今天吃森么</text>
+      <text class="cta-arrow">→</text>
+    </button>
+    <view class="cta-note">一步一个问题，帮你挑一道</view>
+  </view>
+
+  <!-- 投稿入口说明：把 UGC 的存在讲清楚，否则用户看不到右下角的 + 号 -->
+  <view class="ugc-note rise rise--2">
+    <text class="ugc-note-title">没有你想吃的？</text>
+    <text class="ugc-note-body">点右下角「＋」添加店铺和菜品，审核通过后全校都能刷到</text>
+  </view>
+
+  <!-- 管理员入口：压到最底下，做成不抢眼的文字链接 -->
+  <view class="admin-link rise rise--3">
+    <text class="link-text tap" hover-class="tap--hover" bindtap="onGoMine">我的投稿</text>
+    <text class="link-sep">·</text>
+    <text class="link-text tap" hover-class="tap--hover" bindtap="onGoAdmin">管理员 · 环境与自检</text>
+  </view>
+
+  <view class="foot hint rise rise--4">
+    今天吃森么 · 校园选餐决策工具
+  </view>
+
+  <!-- 悬浮发布入口（UGC）：深色主题下沿用霓虹黄绿，和主 CTA 同一套语言 -->
+  <view class="fab tap" hover-class="tap--hover" bindtap="onGoPublish">
+    <text class="fab-label">投稿</text>
+    <text class="fab-plus">＋</text>
+  </view>
+
+</view>

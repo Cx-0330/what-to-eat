@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Menu extract",
+    "description": "Turns a vendor menu screen recording (MP4) into a 16-field dishes CSV draft for 今天吃森么, with per-dish frame-level evidence."
+  }
+}

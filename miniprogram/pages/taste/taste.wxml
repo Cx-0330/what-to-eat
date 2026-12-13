@@ -1,0 +1,52 @@
+<!-- 口味设置：一次只问一题（带切题动画 + 点击反馈） -->
+<view class="container">
+
+  <view class="progress-wrap rise">
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{(step + 1) / total * 100}}%"></view>
+    </view>
+    <text class="progress-text">{{step + 1}} / {{total}}</text>
+  </view>
+
+  <!-- 切题时 swapClass 在 swap-a / swap-b 间交替，强制重播入场动画。
+       动画挂在卡片外层，点击缩放挂在里层的选项上，两者不叠在同一元素。 -->
+  <view class="card {{swapClass}}" wx:if="{{current}}">
+    <view class="q-title">{{current.title}}</view>
+    <view class="q-desc">{{current.desc}}</view>
+
+    <view class="options">
+      <view
+        wx:for="{{current.options}}"
+        wx:key="value"
+        class="opt tap {{item.picked ? 'opt--on' : ''}}"
+        hover-class="tap--hover"
+        hover-stay-time="80"
+        data-value="{{item.value}}"
+        bindtap="onPick"
+      >
+        <text class="opt-text">{{item.label}}</text>
+        <text class="opt-tick" wx:if="{{item.picked}}">✓</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="nav rise rise--1">
+    <button class="btn btn--ghost tap" hover-class="tap--hover" bindtap="onPrev" disabled="{{step === 0}}">上一题</button>
+
+    <button
+      wx:if="{{current.optional}}"
+      class="btn btn--skip tap"
+      hover-class="tap--hover"
+      bindtap="onSkip"
+    >跳过</button>
+
+    <button class="btn btn--primary tap" hover-class="tap--hover" bindtap="onNext" loading="{{saving}}">
+      {{step === total - 1 ? '完成' : '下一题'}}
+    </button>
+  </view>
+
+  <view class="foot hint rise rise--2">
+    都答完才能得到准确推荐；中途退出已选内容也会保留。
+  </view>
+
+</view>

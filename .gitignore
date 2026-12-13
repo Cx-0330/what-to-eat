@@ -1,0 +1,27 @@
+# 依赖与缓存
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 微信开发者工具本地配置（含个人偏好，不入库）
+project.private.config.json
+
+# Office / LibreOffice 打开文档时生成的锁文件
+.~lock.*#
+~$*
+
+# 构建/运行临时产物
+build/_edge_profile/
+out/_tmp/
+out/menu/_work/
+out/menu/frames/
+inbox/_fake_frames/
+inbox/_ocr_cache/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

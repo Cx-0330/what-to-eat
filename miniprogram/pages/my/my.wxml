@@ -1,0 +1,124 @@
+<!-- 我的投稿：审核进度 / 驳回原因 / 管理员入口 -->
+<view class="container my">
+
+  <view class="my-hero rise">
+    <view class="my-kicker">MY CONTRIBUTIONS</view>
+    <view class="my-title">我的投稿</view>
+    <view class="my-sub">通过的会进推荐池，被驳回的会写清原因</view>
+  </view>
+
+  <!-- 云开发未配置 -->
+  <view class="card card--warn rise rise--1" wx:if="{{!ready}}">
+    <view class="warn-title">看不了投稿记录</view>
+    <view class="warn-body">{{error}}</view>
+    <button class="btn btn--ghost tap" hover-class="tap--hover" bindtap="onGoHome">回首页 →</button>
+  </view>
+
+  <block wx:if="{{ready}}">
+    <!-- 状态统计 -->
+    <view class="stat-row rise rise--1">
+      <view class="stat-cell">
+        <text class="stat-num stat-num--pending">{{counts.pending}}</text>
+        <text class="stat-label">待审核</text>
+      </view>
+      <view class="stat-cell">
+        <text class="stat-num stat-num--approved">{{counts.approved}}</text>
+        <text class="stat-label">已通过</text>
+      </view>
+      <view class="stat-cell">
+        <text class="stat-num stat-num--rejected">{{counts.rejected}}</text>
+        <text class="stat-label">已驳回</text>
+      </view>
+    </view>
+
+    <!-- 管理员入口：只对管理员显示，真正的权限在云函数里判 -->
+    <view class="admin-entry tap rise rise--2" wx:if="{{isAdmin}}" hover-class="tap--hover" bindtap="onGoReview">
+      <text class="admin-entry-text">内容审核台</text>
+      <text class="admin-entry-sub">有待审核的店铺和菜品 →</text>
+    </view>
+
+    <!-- 切换 -->
+    <view class="my-tabs rise rise--2">
+      <view class="my-tab tap {{tab === 'dishes' ? 'my-tab--on' : ''}}"
+            hover-class="tap--hover" data-tab="dishes" bindtap="onTab">
+        菜品 {{dishes.length}}
+      </view>
+      <view class="my-tab tap {{tab === 'shops' ? 'my-tab--on' : ''}}"
+            hover-class="tap--hover" data-tab="shops" bindtap="onTab">
+        店铺 {{shops.length}}
+      </view>
+    </view>
+
+    <view class="hint loading-hint" wx:if="{{loading}}">正在读投稿记录…</view>
+
+    <view class="card card--warn" wx:if="{{!loading && error}}">
+      <view class="warn-body">{{error}}</view>
+      <button class="btn btn--ghost tap" hover-class="tap--hover" bindtap="load">重试</button>
+    </view>
+
+    <!-- 菜品 -->
+    <block wx:if="{{!loading && !error && tab === 'dishes'}}">
+      <view class="sub-card rise" wx:for="{{dishes}}" wx:key="id">
+        <view class="sub-main">
+          <image
+            wx:if="{{item.cover}}"
+            class="sub-cover"
+            src="{{item.cover}}"
+            mode="aspectFill"
+            data-index="{{index}}"
+            data-kind="dish"
+            bindtap="onPreview"
+          />
+          <view class="sub-info">
+            <view class="sub-top">
+              <text class="sub-name">{{item.dish_name}}</text>
+              <text class="badge badge--{{item.status}}">{{item.statusText}}</text>
+            </view>
+            <text class="sub-meta">{{item.shop_name}} · ¥{{item.price}}</text>
+            <text class="sub-meta" wx:if="{{item.meta}}">{{item.meta}}</text>
+            <text class="sub-time" wx:if="{{item.timeText}}">{{item.timeText}}</text>
+            <view class="reject" wx:if="{{item.reject_reason}}">
+              <text class="reject-label">驳回原因</text>
+              <text class="reject-text">{{item.reject_reason}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="empty" wx:if="{{!dishes.length}}">
+        <text class="empty-title">还没投过菜品</text>
+        <text class="empty-sub">加一道你常吃的，审核通过后全校都能刷到</text>
+        <button class="btn btn--go tap" hover-class="tap--hover" bindtap="onGoPublish">去投稿 →</button>
+      </view>
+    </block>
+
+    <!-- 店铺 -->
+    <block wx:if="{{!loading && !error && tab === 'shops'}}">
+      <view class="sub-card rise" wx:for="{{shops}}" wx:key="id">
+        <view class="sub-info sub-info--full">
+          <view class="sub-top">
+            <text class="sub-name">{{item.shop_name}}</text>
+            <text class="badge badge--{{item.status}}">{{item.statusText}}</text>
+          </view>
+          <text class="sub-meta">{{item.area}} · {{item.address}}</text>
+          <text class="sub-time" wx:if="{{item.timeText}}">{{item.timeText}}</text>
+          <view class="reject" wx:if="{{item.reject_reason}}">
+            <text class="reject-label">驳回原因</text>
+            <text class="reject-text">{{item.reject_reason}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="empty" wx:if="{{!shops.length}}">
+        <text class="empty-title">还没投过店铺</text>
+        <text class="empty-sub">投稿时第 1 步就是添加店铺</text>
+        <button class="btn btn--go tap" hover-class="tap--hover" bindtap="onGoPublish">去投稿 →</button>
+      </view>
+    </block>
+  </block>
+
+  <view class="my-foot hint">
+    审核状态：待审核 → 人工复核 → 已通过 / 已驳回
+  </view>
+
+</view>

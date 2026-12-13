@@ -1,0 +1,624 @@
+/* 发布页 —— 408 深色主题延续
+ *
+ * 层次：步骤头版（霓虹进度）> 表单卡 > 步进按钮 > 页脚提示。
+ * 表单里唯一的高饱和仍是霓虹黄绿（选中 tag / 提交按钮），其余走低对比灰阶，
+ * 保证「填到哪一步、哪些已选」一眼可读。
+ */
+
+.publish {
+  padding-bottom: 140rpx;
+}
+
+/* ── 头版 ── */
+.pub-hero {
+  padding: 8rpx 8rpx 28rpx;
+}
+
+.pub-kicker {
+  font-size: 22rpx;
+  letter-spacing: 2rpx;
+  color: var(--accent);
+  margin-bottom: 10rpx;
+}
+
+.pub-title {
+  font-size: 46rpx;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.pub-sub {
+  font-size: 24rpx;
+  color: var(--ink-3);
+  margin-top: 10rpx;
+  line-height: 1.6;
+}
+
+.pub-meter {
+  height: 6rpx;
+  background: var(--card-2);
+  border-radius: 999rpx;
+  margin: 24rpx 0 18rpx;
+  overflow: hidden;
+}
+
+.pub-meter-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999rpx;
+  transition: width 0.28s ease;
+}
+
+.pub-steps {
+  display: flex;
+  align-items: center;
+}
+
+.pub-step-dot {
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 40rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--ink-4);
+  background: var(--card-2);
+  border: 1rpx solid var(--line);
+  border-radius: 50%;
+  margin-right: 14rpx;
+}
+
+.pub-step-dot--on {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.pub-step-label {
+  font-size: 22rpx;
+  color: var(--ink-4);
+  margin-left: auto;
+}
+
+/* ── 云开发未配置提示 ── */
+.card--warn {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+}
+
+.warn-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--warn);
+  margin-bottom: 10rpx;
+}
+
+.warn-body {
+  font-size: 24rpx;
+  color: var(--ink-2);
+  line-height: 1.7;
+  margin-bottom: 20rpx;
+}
+
+/* ── 分段：新建 / 已有 ── */
+.seg {
+  display: flex;
+  background: var(--card-2);
+  border: 1rpx solid var(--line);
+  border-radius: 16rpx;
+  padding: 6rpx;
+  margin-bottom: 28rpx;
+}
+
+.seg-item {
+  flex: 1;
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--ink-3);
+  padding: 14rpx 0;
+  border-radius: 12rpx;
+}
+
+.seg-item--on {
+  color: var(--on-accent);
+  background: var(--accent);
+  font-weight: 600;
+}
+
+/* ── 已有店铺列表 ── */
+.shop-list {
+  margin-bottom: 4rpx;
+}
+
+.shop-row {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 20rpx;
+  background: var(--card-2);
+  border: 1rpx solid var(--line);
+  border-radius: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.shop-row--on {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.shop-radio {
+  width: 36rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--on-accent);
+  border: 2rpx solid var(--line);
+  border-radius: 50%;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.shop-radio--on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.shop-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.shop-name {
+  font-size: 28rpx;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.shop-addr {
+  font-size: 22rpx;
+  color: var(--ink-4);
+  margin-top: 6rpx;
+  word-break: break-all;
+}
+
+/* ── 表单字段 ── */
+.field {
+  margin-bottom: 30rpx;
+}
+
+.field-label {
+  display: block;
+  font-size: 24rpx;
+  color: var(--ink-2);
+  margin-bottom: 14rpx;
+}
+
+.field-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--card-2);
+  border: 1rpx solid var(--line);
+  border-radius: 14rpx;
+  padding: 20rpx 22rpx;
+  font-size: 28rpx;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.field-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 140rpx;
+  background: var(--card-2);
+  border: 1rpx solid var(--line);
+  border-radius: 14rpx;
+  padding: 20rpx 22rpx;
+  font-size: 26rpx;
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+.field-err {
+  display: block;
+  font-size: 22rpx;
+  color: var(--warn);
+  margin-top: 10rpx;
+  line-height: 1.5;
+}
+
+.field-tip {
+  display: block;
+  font-size: 21rpx;
+  color: var(--ink-4);
+  margin-top: 10rpx;
+  line-height: 1.6;
+}
+
+/* ── 位置选点 ── */
+.loc-row {
+  display: flex;
+  align-items: center;
+  background: var(--card-2);
+  border: 1rpx solid var(--moss);
+  border-radius: 14rpx;
+  padding: 22rpx;
+}
+
+.loc-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.loc-name {
+  font-size: 28rpx;
+  color: var(--accent-soft);
+  word-break: break-all;
+}
+
+.loc-sub {
+  font-size: 21rpx;
+  color: var(--ink-4);
+  margin-top: 6rpx;
+}
+
+.loc-arrow {
+  font-size: 34rpx;
+  color: var(--ink-4);
+  margin-left: 12rpx;
+}
+
+.tip {
+  font-size: 22rpx;
+  color: var(--ink-4);
+  line-height: 1.7;
+  background: var(--card-2);
+  border-left: 4rpx solid var(--moss);
+  border-radius: 8rpx;
+  padding: 16rpx 20rpx;
+}
+
+/* ── 标签（与 pick / 推荐页同一套胶囊） ── */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.chip {
+  width: calc((100% - 12rpx) / 2);
+  box-sizing: border-box;
+  font-size: 24rpx;
+  color: var(--ink-3);
+  background: var(--card-2);
+  border: 1rpx solid var(--line);
+  border-radius: 999rpx;
+  padding: 10rpx 8rpx;
+  margin: 0 12rpx 12rpx 0;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.5;
+  transition: transform 0.16s ease;
+}
+
+.chip:nth-child(2n) {
+  margin-right: 0;
+}
+
+.chip--on {
+  color: var(--accent-soft);
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+
+/* ── 图片 ── */
+.img-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.img-cell {
+  position: relative;
+  width: 190rpx;
+  height: 190rpx;
+  margin: 0 16rpx 16rpx 0;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.img-thumb {
+  width: 190rpx;
+  height: 190rpx;
+  display: block;
+  background: var(--card-2);
+}
+
+.img-del {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44rpx;
+  height: 44rpx;
+  line-height: 40rpx;
+  text-align: center;
+  font-size: 30rpx;
+  color: var(--ink);
+  background: rgba(20, 22, 25, 0.72);
+  border-bottom-left-radius: 14rpx;
+}
+
+.img-add {
+  width: 190rpx;
+  height: 190rpx;
+  line-height: 186rpx;
+  text-align: center;
+  font-size: 52rpx;
+  color: var(--ink-4);
+  background: var(--card-2);
+  border: 1rpx dashed var(--line);
+  border-radius: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+/* ── 店铺徽标 ── */
+.shop-badge {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  background: var(--accent-bg);
+  border: 1rpx solid var(--moss);
+  border-radius: 12rpx;
+  padding: 14rpx 18rpx;
+  margin-bottom: 28rpx;
+}
+
+.shop-badge-label {
+  font-size: 21rpx;
+  color: var(--ink-4);
+  margin-right: 12rpx;
+}
+
+.shop-badge-name {
+  font-size: 26rpx;
+  color: var(--accent-soft);
+  font-weight: 500;
+  flex: 1;
+}
+
+.shop-badge-state {
+  font-size: 20rpx;
+  color: var(--warn);
+  border: 1rpx solid var(--warn-bg);
+  border-radius: 999rpx;
+  padding: 2rpx 14rpx;
+}
+
+/* ── 确认页 ── */
+.confirm-head {
+  margin-bottom: 20rpx;
+}
+
+.confirm-kicker {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.confirm-sub {
+  display: block;
+  font-size: 22rpx;
+  color: var(--ink-4);
+  margin-top: 8rpx;
+  line-height: 1.6;
+}
+
+.confirm-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.confirm-label {
+  width: 170rpx;
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: var(--ink-4);
+}
+
+.confirm-value {
+  flex: 1;
+  font-size: 26rpx;
+  color: var(--ink);
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+.confirm-value--warn {
+  color: var(--warn);
+}
+
+.confirm-imgs {
+  display: flex;
+  flex-wrap: wrap;
+  padding-top: 18rpx;
+}
+
+.confirm-img {
+  width: 150rpx;
+  height: 150rpx;
+  border-radius: 12rpx;
+  margin: 0 12rpx 12rpx 0;
+  background: var(--card-2);
+}
+
+/* ── 承诺勾选 ── */
+.agree {
+  display: flex;
+  align-items: flex-start;
+  margin: 28rpx 0 24rpx;
+  padding: 20rpx;
+  background: var(--card-2);
+  border: 1rpx solid var(--line);
+  border-radius: 14rpx;
+}
+
+.agree-box {
+  width: 36rpx;
+  height: 36rpx;
+  line-height: 32rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--on-accent);
+  border: 2rpx solid var(--line);
+  border-radius: 8rpx;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.agree-box--on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.agree-text {
+  flex: 1;
+  font-size: 22rpx;
+  color: var(--ink-3);
+  line-height: 1.65;
+}
+
+.submit-progress {
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--accent);
+  padding: 6rpx 0 14rpx;
+}
+
+/* ── 按钮（沿用全站按钮基类） ── */
+.btn {
+  margin: 16rpx 0 8rpx;
+  background: var(--chip);
+  color: var(--ink);
+  border-radius: 16rpx;
+  font-size: 30rpx;
+  padding: 20rpx 0;
+  border: 1rpx solid var(--line);
+}
+
+.btn::after { border: none; }
+
+.btn--go {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  font-weight: 600;
+}
+
+.btn--ghost {
+  background: var(--card-2);
+  color: var(--accent-soft);
+  border: 2rpx solid var(--moss);
+}
+
+.btn[disabled] {
+  background: var(--card-2);
+  color: var(--ink-4);
+}
+
+/* ── 结果页 ── */
+.result-card {
+  text-align: center;
+  border-color: var(--moss);
+  padding: 44rpx 32rpx 32rpx;
+}
+
+.result-mark {
+  width: 96rpx;
+  height: 96rpx;
+  line-height: 92rpx;
+  margin: 0 auto 20rpx;
+  font-size: 52rpx;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.result-title {
+  font-size: 38rpx;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 16rpx;
+}
+
+.result-body {
+  font-size: 24rpx;
+  color: var(--ink-2);
+  line-height: 1.75;
+  text-align: left;
+  margin-bottom: 16rpx;
+}
+
+.result-strong {
+  color: var(--accent-soft);
+  font-weight: 600;
+}
+
+.result-actions {
+  margin-top: 12rpx;
+}
+
+.result-home {
+  font-size: 24rpx;
+  color: var(--ink-4);
+  padding: 18rpx 0 4rpx;
+}
+
+/* ── 步进 ── */
+.pub-nav {
+  display: flex;
+  align-items: center;
+  margin-top: 8rpx;
+}
+
+.pub-prev {
+  font-size: 26rpx;
+  color: var(--ink-3);
+  padding: 22rpx 26rpx;
+  background: var(--card-2);
+  border: 1rpx solid var(--line);
+  border-radius: 999rpx;
+  margin-right: 16rpx;
+}
+
+.pub-prev--off {
+  color: var(--ink-4);
+  opacity: 0.45;
+}
+
+.pub-next {
+  flex: 1;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 999rpx;
+  padding: 22rpx 0;
+}
+
+.pub-next--ghost {
+  color: var(--ink-4);
+  background: var(--card-2);
+  border: 1rpx solid var(--line);
+  font-weight: 400;
+  font-size: 24rpx;
+}
+
+.pub-foot {
+  text-align: center;
+  padding: 30rpx 16rpx 0;
+}

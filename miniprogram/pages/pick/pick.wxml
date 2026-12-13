@@ -1,0 +1,94 @@
+<!-- 筛选标签页：一屏一种 tag，逐步推进（2026-11-14 改版） -->
+<view class="container pick">
+
+  <!-- 顶部头版：标题 + 进度点 + 已选计数 -->
+  <view class="pick-hero rise">
+    <view class="pick-kicker">STEP {{done ? totalGroups : step + 1}} / {{totalGroups}}</view>
+    <view class="pick-title">这顿想吃啥？</view>
+    <view class="pick-sub">一步一个问题，不想选就跳过</view>
+
+    <!-- 组进度点：可点直达某组；完成页高亮最后一格 -->
+    <view class="pick-steps">
+      <view
+        wx:for="{{groups}}"
+        wx:key="key"
+        class="pick-step-dot tap {{index === step && !done ? 'pick-step-dot--on' : ''}} {{index < step || done ? 'pick-step-dot--past' : ''}}"
+        hover-class="tap--hover"
+        data-index="{{index}}"
+        bindtap="onJump"
+      >{{index + 1}}</view>
+    </view>
+
+    <view class="pick-meter">
+      <view class="pick-meter-bar">
+        <view class="pick-meter-fill" style="width: {{meterPct}}%"></view>
+      </view>
+      <view class="pick-count {{swapClass}}">
+        <text class="pick-count-num">{{pickedCount}}</text>
+        <text class="pick-count-label">项已选</text>
+      </view>
+    </view>
+
+    <view class="pick-summary" wx:if="{{hasAny}}">{{summary}}</view>
+    <view class="pick-summary pick-summary--none" wx:else>没选也没关系，可以直接看结果</view>
+  </view>
+
+  <!-- 当前组的标签卡：swapClass 切题时整卡重播滑入 -->
+  <view class="group-card {{swapClass}}" wx:if="{{current}}">
+    <view class="group-head">
+      <view class="group-index">{{step + 1}} / {{totalGroups}}</view>
+      <text class="group-title">{{current.title}}</text>
+      <text class="group-type">{{current.type === 'single' ? '单选 · 点了自动下一题' : '可多选'}}</text>
+    </view>
+
+    <view class="tags">
+      <view
+        class="tag tap {{opt.picked ? 'tag--on' : ''}}"
+        wx:for="{{current.opts}}"
+        wx:for-item="opt"
+        wx:key="value"
+        hover-class="tap--hover"
+        hover-stay-time="80"
+        data-field="{{current.key}}"
+        data-type="{{current.type}}"
+        data-value="{{opt.value}}"
+        bindtap="onPick"
+      >
+        <text class="tag-text">{{opt.label}}</text>
+        <text class="tag-tick" wx:if="{{opt.picked}}">✓</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 完成页：全部组走完，只留一句汇总 -->
+  <view class="group-card done-card {{swapClass}}" wx:if="{{done}}">
+    <view class="done-title">选好了 ✓</view>
+    <view class="done-sub" wx:if="{{hasAny}}">已按你选的条件去挑</view>
+    <view class="done-sub done-sub--none" wx:else>没选任何条件，就按默认（午餐+晚餐）推荐</view>
+    <view class="done-hint tap" hover-class="tap--hover" bindtap="onJump" data-index="0">← 回第 1 题改一改</view>
+  </view>
+
+    <!-- 步进操作：上一题（描边胶囊） / 下一题（霓虹实底胶囊） -->
+  <view class="pick-nav">
+    <view
+      class="pick-prev tap {{step === 0 ? 'pick-prev--off' : ''}}"
+      hover-class="{{step === 0 ? 'none' : 'tap--hover'}}"
+      bindtap="onPrev"
+    >← 上一题</view>
+    <view class="pick-next tap" hover-class="tap--hover" bindtap="onNext">
+      {{done ? '改完了' : (step === totalGroups - 1 ? '选好了，看结果' : '下一题')}} →
+    </view>
+  </view>
+
+  <!-- 主按钮：任何一步都能直接跳结果（逐步形态下不强迫走完） -->
+  <view class="pick-actions">
+    <button class="pick-go tap" hover-class="tap--hover" bindtap="onGoRecommend">
+      <text>今天吃森么</text>
+      <text class="pick-go-arrow">→</text>
+    </button>
+    <view class="pick-clear tap" hover-class="tap--hover" wx:if="{{hasAny}}" bindtap="onClear">清除已选</view>
+  </view>
+
+  <view class="pick-foot hint">选的只影响这一次，不会存成固定口味</view>
+
+</view>

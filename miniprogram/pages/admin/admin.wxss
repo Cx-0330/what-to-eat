@@ -1,0 +1,211 @@
+/* 管理员自检页 —— 由原首页样式迁移，补上入场动画与点击反馈 */
+
+.hero {
+  text-align: center;
+  padding: 48rpx 32rpx;
+  /* 头版：与 408 header 完全一致 —— 135° 渐变 + 顶部霓虹细线 */
+  background: linear-gradient(135deg, #1c1e21, #262a30);
+  border-top: 2rpx solid var(--accent);
+}
+
+.hero-tag {
+  display: inline-block;
+  font-size: 20rpx;
+  letter-spacing: 4rpx;
+  color: var(--accent);
+  border: 1rpx solid var(--moss);
+  border-radius: 999rpx;
+  padding: 4rpx 20rpx;
+  margin-bottom: 18rpx;
+}
+
+.hero .title { margin-bottom: 6rpx; }
+.hero .subtitle { margin-bottom: 0; color: #a8b4b0; }
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.card-sub {
+  font-size: 22rpx;
+  color: var(--ink-4);
+}
+
+/* 环境行：三种状态用颜色区分 */
+.row-value--ok { color: var(--accent); }
+
+.row-value--placeholder,
+.row-value--error {
+  color: var(--warn);
+  font-weight: 400;
+}
+
+.env-tip {
+  font-size: 22rpx;
+  color: var(--ink-4);
+  line-height: 1.65;
+  padding: 14rpx 0 4rpx;
+  border-top: 1rpx solid var(--line);
+  margin-top: 8rpx;
+}
+
+.env-tip--error { color: var(--warn); }
+
+/* 自检行 */
+.check-row {
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.check-row:last-child { border-bottom: none; }
+
+.check-left {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6rpx;
+}
+
+.check-label {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.check-detail {
+  display: block;
+  font-size: 24rpx;
+  color: var(--ink-3);
+  line-height: 1.65;
+  padding-left: 24rpx;
+}
+
+/* 数字统计 */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  padding: 8rpx 0;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  min-width: 33%;
+  margin-bottom: 14rpx;
+}
+
+.stat-num {
+  font-size: 52rpx;
+  font-weight: 600;
+  color: var(--accent);     /* 霓虹黄绿，408 的 header .stats b */
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-size: 22rpx;
+  color: var(--ink-4);
+  margin-top: 4rpx;
+}
+
+/* 按钮 */
+.btn {
+  margin: 16rpx 0 24rpx;
+  background: var(--chip);
+  color: var(--ink);
+  border-radius: 16rpx;
+  font-size: 30rpx;
+  padding: 20rpx 0;
+  border: 1rpx solid var(--line);
+}
+
+.btn::after { border: none; }
+
+.btn[disabled] {
+  background: var(--card-2);
+  color: var(--ink-4);
+}
+
+/* 一键创建集合：苔藓绿描边，只在集合缺失时出现 */
+.btn--fix {
+  background: var(--card-2);
+  color: var(--accent-soft);
+  border: 2rpx solid var(--moss);
+}
+
+.foot {
+  text-align: center;
+  padding: 8rpx 16rpx 0;
+}
+
+/* ── UGC 审核摘要 ── */
+.ugc-stats {
+  display: flex;
+  padding: 10rpx 0 18rpx;
+}
+
+.ugc-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--card-2);
+  border: 1rpx solid var(--line);
+  border-radius: 14rpx;
+  padding: 18rpx 0;
+  margin-right: 16rpx;
+}
+
+.ugc-stat:last-child {
+  margin-right: 0;
+}
+
+.ugc-num {
+  font-size: 46rpx;
+  font-weight: 600;
+  color: var(--ink-2);
+  line-height: 1.2;
+}
+
+.ugc-num--accent {
+  color: var(--accent);
+}
+
+.ugc-label {
+  font-size: 21rpx;
+  color: var(--ink-4);
+  margin-top: 4rpx;
+}
+
+.openid {
+  background: var(--card-2);
+  border: 1rpx solid var(--line);
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  margin: 8rpx 0 18rpx;
+}
+
+.openid-label {
+  display: block;
+  font-size: 20rpx;
+  color: var(--ink-4);
+  margin-bottom: 6rpx;
+}
+
+.openid-value {
+  display: block;
+  font-size: 22rpx;
+  color: var(--accent-soft);
+  word-break: break-all;
+  user-select: text;
+}

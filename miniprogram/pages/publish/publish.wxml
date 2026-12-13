@@ -1,0 +1,405 @@
+<!-- 发布页：店铺 → 菜品 → 确认，三步表单（深色主题延续） -->
+<view class="container publish">
+
+  <!-- 头版：步骤 + 标题 + 进度条 -->
+  <view class="pub-hero rise">
+    <view class="pub-kicker">STEP {{step + 1}} / {{totalSteps}} · 投稿共建</view>
+    <view class="pub-title">{{stepTitle}}</view>
+    <view class="pub-sub">你加的店和菜，审核通过后会被全校同学刷到</view>
+    <view class="pub-meter">
+      <view class="pub-meter-fill" style="width: {{meterPct}}%"></view>
+    </view>
+    <view class="pub-steps">
+      <view
+        wx:for="{{steps}}"
+        wx:key="*this"
+        class="pub-step-dot {{step >= index ? 'pub-step-dot--on' : ''}}"
+      >{{item}}</view>
+      <text class="pub-step-label">{{stepTitle}}</text>
+    </view>
+  </view>
+
+  <!-- 云开发未配置：这是硬门槛，先说清楚，不让用户白填 -->
+  <view class="card card--warn rise rise--1" wx:if="{{!cloudReady}}">
+    <view class="warn-title">投稿功能需要云开发</view>
+    <view class="warn-body">{{cloudError}}</view>
+    <button class="btn btn--ghost tap" hover-class="tap--hover" bindtap="onGoAdmin">去管理员页检查 →</button>
+  </view>
+
+  <!-- ─────────────── 第 1 步：店铺 ─────────────── -->
+  <block wx:if="{{!submitted && cloudReady && step === 0}}">
+    <view class="card rise rise--1">
+      <view class="seg">
+        <view class="seg-item tap {{shopMode === 'new' ? 'seg-item--on' : ''}}"
+              hover-class="tap--hover" data-mode="new" bindtap="onShopMode">新建店铺</view>
+        <view class="seg-item tap {{shopMode === 'existing' ? 'seg-item--on' : ''}}"
+              hover-class="tap--hover" data-mode="existing" bindtap="onShopMode">已有店铺</view>
+      </view>
+
+      <!-- 挂到已有店铺：只列审核通过的店，避免把菜挂到没上线的店上 -->
+      <block wx:if="{{shopMode === 'existing'}}">
+        <view class="shop-list" wx:if="{{shops.length}}">
+          <view
+            class="shop-row tap {{shopPickedId === item.id ? 'shop-row--on' : ''}}"
+            hover-class="tap--hover"
+            wx:for="{{shops}}"
+            wx:key="id"
+            data-id="{{item.id}}"
+            bindtap="onPickShop"
+          >
+            <view class="shop-radio {{shopPickedId === item.id ? 'shop-radio--on' : ''}}">
+              <text wx:if="{{shopPickedId === item.id}}">✓</text>
+            </view>
+            <view class="shop-info">
+              <text class="shop-name">{{item.shop_name}}</text>
+              <text class="shop-addr">{{item.area}} · {{item.address}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="hint" wx:elif="{{shopsLoading}}">正在读店铺列表…</view>
+        <view class="hint" wx:elif="{{shopsError}}">{{shopsError}}</view>
+        <view class="hint" wx:else>
+          还没有审核通过的店铺。先切到「新建店铺」加一家，审核通过后别人也能往里加菜。
+        </view>
+      </block>
+
+      <!-- 新建店铺 -->
+      <block wx:else>
+        <view class="field">
+          <text class="field-label">店铺名称</text>
+          <input
+            class="field-input"
+            value="{{newShop.shop_name}}"
+            maxlength="24"
+            placeholder="例如：三食堂二楼 · 小锅米线"
+            data-field="shop_name"
+            bindinput="onShopInput"
+          />
+          <text class="field-err" wx:if="{{errors.shop_name}}">{{errors.shop_name}}</text>
+        </view>
+
+        <view class="field">
+          <text class="field-label">在哪个片区</text>
+          <view class="chips">
+            <view
+              class="chip tap {{newShop.area === item.value ? 'chip--on' : ''}}"
+              hover-class="tap--hover"
+              wx:for="{{areaOpts}}"
+              wx:key="value"
+              data-field="area"
+              data-value="{{item.value}}"
+              bindtap="onPickArea"
+            >{{item.label}}</view>
+          </view>
+        </view>
+
+        <view class="field">
+          <text class="field-label">店铺位置</text>
+          <view class="loc-row tap" hover-class="tap--hover" bindtap="onChooseLocation">
+            <view class="loc-main">
+              <text class="loc-name">{{newShop.location_name || '点这里在地图上选点'}}</text>
+              <text class="loc-sub" wx:if="{{newShop.latitude}}">
+                已选点 · {{newShop.latitude}}, {{newShop.longitude}}
+              </text>
+              <text class="loc-sub" wx:else>之后才能按「离我多远」推荐</text>
+            </view>
+            <text class="loc-arrow">›</text>
+          </view>
+          <text class="field-err" wx:if="{{errors.location}}">{{errors.location}}</text>
+        </view>
+
+        <view class="field">
+          <text class="field-label">详细地址</text>
+          <input
+            class="field-input"
+            value="{{newShop.address}}"
+            maxlength="60"
+            placeholder="地图选点后自动带入，可补门牌 / 楼层"
+            data-field="address"
+            bindinput="onShopInput"
+          />
+          <text class="field-err" wx:if="{{errors.address}}">{{errors.address}}</text>
+        </view>
+
+        <view class="tip">
+          地址会和经纬度一起存。只写文字地址没法做「附近的美食」，
+          所以地图选点是必填的。
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <!-- ─────────────── 第 2 步：菜品 ─────────────── -->
+  <block wx:if="{{!submitted && cloudReady && step === 1}}">
+    <view class="card rise rise--1">
+      <view class="shop-badge">
+        <text class="shop-badge-label">挂在店铺</text>
+        <text class="shop-badge-name">{{createdShop.shop_name}}</text>
+        <text class="shop-badge-state" wx:if="{{createdShop.status === 'pending'}}">待审核</text>
+      </view>
+
+      <view class="field">
+        <text class="field-label">菜品名称</text>
+        <input
+          class="field-input"
+          value="{{form.dish_name}}"
+          maxlength="24"
+          placeholder="例如：酸汤肥牛米线"
+          data-field="dish_name"
+          bindinput="onDishInput"
+        />
+        <text class="field-err" wx:if="{{errors.dish_name}}">{{errors.dish_name}}</text>
+      </view>
+
+      <view class="field">
+        <text class="field-label">价格（元）</text>
+        <input
+          class="field-input"
+          type="digit"
+          value="{{form.price}}"
+          maxlength="6"
+          placeholder="只填数字，例如 15"
+          data-field="price"
+          bindinput="onDishInput"
+        />
+        <text class="field-err" wx:if="{{errors.price}}">{{errors.price}}</text>
+      </view>
+
+      <view class="field">
+        <text class="field-label">菜品照片（最多 {{maxImages}} 张，自动压缩）</text>
+        <view class="img-grid">
+          <view class="img-cell" wx:for="{{images}}" wx:key="tempFilePath">
+            <image class="img-thumb" src="{{item.tempFilePath}}" mode="aspectFill"
+                   data-index="{{index}}" bindtap="onPreviewImage" />
+            <view class="img-del" data-index="{{index}}" catchtap="onRemoveImage">×</view>
+          </view>
+          <view class="img-add tap" hover-class="tap--hover" wx:if="{{images.length < maxImages}}"
+                bindtap="onAddImage">＋</view>
+        </view>
+        <text class="field-err" wx:if="{{errors.image_urls}}">{{errors.image_urls}}</text>
+        <text class="field-tip">至少 1 张。机审按图判违规，糊到看不清的图会被驳回。</text>
+      </view>
+
+      <view class="field">
+        <text class="field-label">辣度</text>
+        <view class="chips">
+          <view
+            class="chip tap {{form.is_spicy === item.value ? 'chip--on' : ''}}"
+            hover-class="tap--hover"
+            wx:for="{{spicyOpts}}"
+            wx:key="value"
+            data-field="is_spicy"
+            data-value="{{item.value}}"
+            bindtap="onPickSingle"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">荤素</text>
+        <view class="chips">
+          <view
+            class="chip tap {{form.is_meat === item.value ? 'chip--on' : ''}}"
+            hover-class="tap--hover"
+            wx:for="{{meatOpts}}"
+            wx:key="value"
+            data-field="is_meat"
+            data-value="{{item.value}}"
+            bindtap="onPickSingle"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">主食</text>
+        <view class="chips">
+          <view
+            class="chip tap {{form.main_food === item.value ? 'chip--on' : ''}}"
+            hover-class="tap--hover"
+            wx:for="{{mainFoodOpts}}"
+            wx:key="value"
+            data-field="main_food"
+            data-value="{{item.value}}"
+            bindtap="onPickSingle"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">想吃什么味道（可多选）</text>
+        <view class="chips">
+          <view
+            class="chip tap {{flavorPicked[item.value] ? 'chip--on' : ''}}"
+            hover-class="tap--hover"
+            wx:for="{{flavorOpts}}"
+            wx:key="value"
+            data-field="flavor_tags"
+            data-value="{{item.value}}"
+            bindtap="onToggleMulti"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">想怎么吃（可多选）</text>
+        <view class="chips">
+          <view
+            class="chip tap {{eatPicked[item.value] ? 'chip--on' : ''}}"
+            hover-class="tap--hover"
+            wx:for="{{eatOpts}}"
+            wx:key="value"
+            data-field="eat_tags"
+            data-value="{{item.value}}"
+            bindtap="onToggleMulti"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">供应时段（全不选 = 全天）</text>
+        <view class="chips">
+          <view
+            class="chip tap {{mealPicked[item.value] ? 'chip--on' : ''}}"
+            hover-class="tap--hover"
+            wx:for="{{mealOpts}}"
+            wx:key="value"
+            data-field="meal"
+            data-value="{{item.value}}"
+            bindtap="onToggleMulti"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">含哪些过敏原（有就勾，没有就不选）</text>
+        <view class="chips">
+          <view
+            class="chip tap {{allergenPicked[item.value] ? 'chip--on' : ''}}"
+            hover-class="tap--hover"
+            wx:for="{{allergenOpts}}"
+            wx:key="value"
+            data-field="allergens"
+            data-value="{{item.value}}"
+            bindtap="onToggleMulti"
+          >{{item.label}}</view>
+        </view>
+        <text class="field-tip">这是安全项：勾了之后，对它过敏的同学永远不会被推荐到这道菜。</text>
+      </view>
+
+      <view class="field">
+        <text class="field-label">备注（可选，{{noteMax}} 字内）</text>
+        <textarea
+          class="field-textarea"
+          value="{{form.note}}"
+          maxlength="60"
+          placeholder="例如：加辣免费 / 套餐价 / 只在晚上出摊"
+          data-field="note"
+          bindinput="onDishInput"
+        />
+        <text class="field-err" wx:if="{{errors.note}}">{{errors.note}}</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- ─────────────── 第 3 步：确认 ─────────────── -->
+  <block wx:if="{{!submitted && cloudReady && step === 2}}">
+    <view class="card rise rise--1">
+      <view class="confirm-head">
+        <text class="confirm-kicker">最后确认一下</text>
+        <text class="confirm-sub">提交后进入审核，不能自己改；被驳回可以按原因重提</text>
+      </view>
+
+      <view class="confirm-row">
+        <text class="confirm-label">店铺</text>
+        <text class="confirm-value">{{createdShop.shop_name}}</text>
+      </view>
+      <view class="confirm-row">
+        <text class="confirm-label">菜品</text>
+        <text class="confirm-value">{{form.dish_name}}</text>
+      </view>
+      <view class="confirm-row">
+        <text class="confirm-label">价格</text>
+        <text class="confirm-value">¥{{form.price}}</text>
+      </view>
+      <view class="confirm-row">
+        <text class="confirm-label">辣度 / 荤素</text>
+        <text class="confirm-value">{{form.is_spicy}} · {{form.is_meat}}</text>
+      </view>
+      <view class="confirm-row">
+        <text class="confirm-label">主食</text>
+        <text class="confirm-value">{{form.main_food}}</text>
+      </view>
+      <view class="confirm-row" wx:if="{{confirmMeal}}">
+        <text class="confirm-label">供应时段</text>
+        <text class="confirm-value">{{confirmMeal}}</text>
+      </view>
+      <view class="confirm-row" wx:if="{{confirmTags}}">
+        <text class="confirm-label">标签</text>
+        <text class="confirm-value">{{confirmTags}}</text>
+      </view>
+      <view class="confirm-row" wx:if="{{confirmAllergens}}">
+        <text class="confirm-label">过敏原</text>
+        <text class="confirm-value confirm-value--warn">{{confirmAllergens}}</text>
+      </view>
+      <view class="confirm-row" wx:if="{{form.note}}">
+        <text class="confirm-label">备注</text>
+        <text class="confirm-value">{{form.note}}</text>
+      </view>
+
+      <view class="confirm-imgs">
+        <image class="confirm-img" wx:for="{{images}}" wx:key="tempFilePath"
+               src="{{item.tempFilePath}}" mode="aspectFill" />
+      </view>
+
+      <view class="agree tap" hover-class="tap--hover" bindtap="onToggleAgree">
+        <view class="agree-box {{agreement ? 'agree-box--on' : ''}}">
+          <text wx:if="{{agreement}}">✓</text>
+        </view>
+        <text class="agree-text">
+          我确认信息真实，不含广告、联系方式或违规内容，并同意内容经人工审核后展示
+        </text>
+      </view>
+
+      <view class="submit-progress" wx:if="{{submitting}}">{{progressText}}</view>
+
+      <button class="btn btn--go tap" hover-class="tap--hover"
+              bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+        提交审核
+      </button>
+    </view>
+  </block>
+
+  <!-- ─────────────── 结果 ─────────────── -->
+  <view class="card result-card rise" wx:if="{{submitted}}">
+    <view class="result-mark">✓</view>
+    <view class="result-title">已提交，等审核</view>
+    <view class="result-body">
+      「{{result.dish.dish_name}}」已经存进云端，状态是<text class="result-strong">待审核</text>。
+      人工审核通过后，它才会出现在推荐结果里 —— 机器检测只是第一道闸。
+    </view>
+    <view class="result-body" wx:if="{{result.needManual}}">
+      这张图/这段文字被机审判为「需要人工复核」，审核员会重点看，不影响你继续投稿。
+    </view>
+    <view class="result-actions">
+      <button class="btn btn--go tap" hover-class="tap--hover" bindtap="onGoMy">查看我的投稿</button>
+      <button class="btn btn--ghost tap" hover-class="tap--hover" bindtap="onAgain">再提一道</button>
+    </view>
+    <view class="result-home tap" hover-class="tap--hover" bindtap="onGoHome">回首页 →</view>
+  </view>
+
+  <!-- 步进按钮：结果页不显示 -->
+  <view class="pub-nav" wx:if="{{!submitted && cloudReady}}">
+    <view class="pub-prev tap {{step === 0 ? 'pub-prev--off' : ''}}"
+          hover-class="{{step === 0 ? 'none' : 'tap--hover'}}"
+          bindtap="onPrev">← 上一步</view>
+    <view class="pub-next tap" hover-class="tap--hover" wx:if="{{step < 2}}" bindtap="onNext">
+      {{step === 0 ? '下一步：填菜品' : '下一步：确认'}} →
+    </view>
+    <view class="pub-next pub-next--ghost" wx:else>确认后点上面的「提交审核」</view>
+  </view>
+
+  <view class="pub-foot hint">
+    投稿进的是 UGC 池：只有审核通过的内容才会被推荐
+  </view>
+
+</view>

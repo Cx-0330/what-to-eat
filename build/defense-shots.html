@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:#141619;--card:#222529;--card-2:#1e2126;--chip:#262a30;
+  --ink:#e3e5e6;--ink-2:#c6ccd2;--ink-3:#929ba3;--ink-4:#727b84;
+  --accent:#a2d332;--accent-soft:#c6e57e;--accent-bg:#26310f;
+  --moss:#4b6b3f;--line:#3a4149;--on-accent:#141619;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0c0d0f;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+     display:flex;gap:20px;padding:20px;justify-content:flex-start;align-items:flex-start}
+.wrap{display:flex;flex-direction:column;gap:6px}
+.plabel{font:600 11px/1.3 monospace;color:#7d868e;text-align:center;letter-spacing:.5px}
+.phone{width:375px;background:var(--bg);color:var(--ink);border-radius:26px;
+       overflow:hidden;box-shadow:0 10px 30px #000;border:1px solid #2a2d31}
+.navbar{height:44px;background:#1c1e21;display:flex;align-items:center;justify-content:center;
+        font-size:15px;color:#fff;border-bottom:1px solid #000}
+.screen{padding:16px 12px 20px;min-height:640px;display:flex;flex-direction:column}
+
+/* ============ 首页 ============ */
+.hero{text-align:center;padding:22px 12px 20px;border-radius:14px;
+  background:linear-gradient(135deg,#1c1e21,#262a30);
+  border:1px solid var(--line);border-top:2px solid var(--accent);margin-bottom:18px}
+.logo{width:56px;height:56px;border-radius:14px;margin:0 auto 10px;overflow:hidden}
+.logo img{width:100%;height:100%;display:block}
+.brand{font-size:11px;letter-spacing:2px;color:var(--ink-4);margin-bottom:12px}
+.greeting{font-size:26px;font-weight:600;line-height:1.3}
+.greeting-sub{font-size:12px;color:#a8b4b0;margin-top:6px}
+.cta{display:flex;align-items:center;justify-content:center;background:var(--accent);
+  color:var(--on-accent);border-radius:999px;font-size:19px;font-weight:600;
+  padding:17px 0;letter-spacing:3px;box-shadow:0 8px 22px rgba(162,211,50,.18)}
+.cta-arrow{font-size:18px;margin-left:8px;opacity:.72;letter-spacing:0}
+.cta-note{text-align:center;font-size:11px;color:var(--ink-4);margin-top:9px}
+.admin-link{text-align:center;margin-top:auto;padding:14px 0 2px}
+.admin-link-text{font-size:11px;color:var(--ink-4);border-bottom:1px solid var(--line);padding:5px 10px}
+.foot{text-align:center;font-size:10px;color:var(--ink-4);padding-top:10px}
+
+/* ============ pick 逐步页 ============ */
+.phero{background:linear-gradient(135deg,#1c1e21,#262a30);border:1px solid var(--line);
+  border-top:2px solid var(--accent);border-radius:16px;padding:18px 14px 16px;margin-bottom:14px}
+.kicker{display:inline-block;font-size:9.5px;letter-spacing:2px;color:var(--accent);
+  border:1px solid var(--moss);border-radius:999px;padding:2px 9px;margin-bottom:10px}
+.ptitle{font-size:22px;font-weight:600;border-left:3px solid var(--accent);padding-left:9px;line-height:1.3}
+.psub{font-size:11.5px;color:#a8b4b0;margin:6px 0 14px 12px}
+.steps{display:flex;gap:6px;margin-bottom:13px;padding-left:12px}
+.sdot{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--ink-4);background:var(--card-2);border:1px solid var(--line)}
+.sdot.past{color:var(--accent-soft);background:var(--accent-bg);border-color:var(--moss)}
+.sdot.on{color:var(--on-accent);background:var(--accent);border-color:var(--accent);font-weight:600}
+.meter{display:flex;align-items:center;margin-bottom:9px}
+.meter-bar{flex:1;height:6px;background:var(--card-2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.meter-fill{height:100%;background:linear-gradient(90deg,var(--moss),var(--accent));border-radius:999px}
+.count{margin-left:10px;display:flex;align-items:baseline}
+.count-num{font-size:21px;font-weight:600;color:var(--accent)}
+.count-label{font-size:9.5px;color:var(--ink-4);margin-left:3px}
+.psummary{font-size:11px;color:var(--accent-soft);padding-top:9px;border-top:1px solid var(--line);line-height:1.55}
+.psummary.none{color:var(--ink-4)}
+
+.gcard{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--moss);
+  border-radius:12px;padding:15px 13px 13px;margin-bottom:12px;min-height:130px;
+  box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.ghead{display:flex;align-items:center;margin-bottom:13px}
+.gidx{font-size:11px;font-weight:600;color:var(--on-accent);background:var(--accent);
+  border-radius:5px;padding:2px 8px;margin-right:9px;letter-spacing:.5px}
+.gtitle{flex:1;font-size:16px;font-weight:600;border-left:2px solid var(--accent);padding-left:9px;line-height:1.2}
+.gtype{font-size:9.5px;color:var(--ink-4)}
+.tags{display:flex;flex-wrap:wrap;gap:9px}
+.tag{font-size:13.5px;color:var(--ink-2);background:var(--card-2);border:1px solid var(--line);
+  border-radius:9px;padding:11px 17px;display:flex;align-items:center}
+.tag.on{color:var(--accent-soft);background:var(--accent-bg);border-color:var(--accent);font-weight:600}
+.tick{font-size:11px;color:var(--accent);margin-left:5px}
+
+.donecard{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--moss);
+  border-radius:12px;padding:44px 13px;margin-bottom:12px;text-align:center}
+.done-t{font-size:20px;font-weight:600;color:var(--accent);margin-bottom:8px}
+.done-s{font-size:12px;color:var(--ink-2)}
+.done-h{font-size:11px;color:var(--ink-4);margin-top:16px}
+
+.pnav{display:flex;gap:10px;margin-bottom:12px}
+.prev,.next{flex:1;display:flex;align-items:center;justify-content:center;font-size:13.5px;
+  padding:11px 0;border-radius:999px;font-weight:500}
+.prev{color:var(--ink-2);background:var(--card);border:1px solid var(--line)}
+.prev.off{opacity:.38}
+.next{color:var(--on-accent);background:var(--accent);font-weight:600;box-shadow:0 6px 16px rgba(162,211,50,.16)}
+.pgo{display:flex;align-items:center;justify-content:center;background:var(--accent);color:var(--on-accent);
+  border-radius:999px;font-size:16px;font-weight:600;padding:15px 0;letter-spacing:2px;
+  box-shadow:0 8px 22px rgba(162,211,50,.18)}
+.pgo-arrow{margin-left:8px;opacity:.72}
+.pfoot{text-align:center;font-size:10px;color:var(--ink-4);padding-top:10px}
+
+/* ============ 推荐页 ============ */
+.topbar{display:flex;align-items:baseline;padding:8px 4px 12px}
+.tb-meal{font-size:15px;font-weight:600}
+.tb-sep{color:var(--ink-4);margin:0 6px;font-size:12px}
+.tb-count{font-size:12px;color:var(--ink-3)}
+.fbar{background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.fhead{display:flex;align-items:flex-start}
+.fleft{flex:1}
+.flabel{font-size:12px;color:var(--ink-2);font-weight:500}
+.fsum{font-size:11px;color:var(--accent);margin-top:3px;line-height:1.5;word-break:break-all}
+.farrow{font-size:10px;color:var(--ink-4);margin-left:6px;margin-top:3px}
+
+.main-card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:18px 16px 16px;margin-bottom:14px;position:relative}
+.main-tag{display:inline-block;font-size:10px;letter-spacing:1px;color:var(--on-accent);
+  background:var(--accent);border-radius:5px;padding:2px 8px;margin-bottom:10px}
+.main-name{font-size:28px;font-weight:600;line-height:1.25;margin-bottom:6px}
+.main-meta{display:flex;align-items:center;margin-bottom:14px}
+.m-item{font-size:12px;color:var(--ink-3)}
+.m-dot{font-size:11px;color:var(--ink-4);margin:0 5px}
+.main-facts{display:flex;background:var(--card-2);border-radius:8px;padding:10px 0;margin-bottom:12px}
+.fact{flex:1;display:flex;flex-direction:column;align-items:center}
+.fact-num{font-size:16px;font-weight:600;color:var(--accent);line-height:1.3}
+.fact-label{font-size:10px;color:var(--ink-4);margin-top:1px}
+.why{margin-bottom:10px}
+.why-i{display:block;font-size:12px;color:var(--ink-2);line-height:1.75}
+.mtags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}
+.mtag{font-size:11px;color:var(--accent-soft);background:var(--accent-bg);border-radius:4px;padding:3px 8px}
+.acts{display:flex;gap:8px;margin-bottom:10px}
+.act{flex:1;font-size:15px;border-radius:8px;padding:11px 0;font-weight:600;text-align:center}
+.act-p{background:var(--accent);color:var(--on-accent)}
+.act-g{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.fbrow{border-top:1px solid var(--line);padding-top:10px;text-align:center}
+.fbh{font-size:11px;color:var(--ink-4);display:block;margin-bottom:7px}
+.fbbtns{display:flex;gap:8px;justify-content:center}
+.fbbtn{font-size:12px;color:var(--ink-3);background:var(--card-2);border:1px solid var(--line);
+  border-radius:999px;padding:6px 16px}
+
+.sec-title{font-size:12px;font-weight:600;color:var(--ink-3);padding:4px 2px 8px}
+.alt{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px;
+  margin-bottom:8px;display:flex;align-items:center}
+.alt-left{flex:1}
+.alt-name{font-size:14px;font-weight:600;display:block}
+.alt-meta{font-size:11px;color:var(--ink-4);display:block;margin-top:2px}
+.alt-why{font-size:11px;color:var(--ink-3);display:block;margin-top:3px}
+.alt-score{font-size:13px;color:var(--accent);font-weight:600}
+.others-toggle{text-align:center;font-size:12px;color:var(--ink-3);padding:10px 0}
+.rfoot{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center}
+.rfoot-src{font-size:10.5px;color:var(--ink-4)}
+.rfoot-link{font-size:11px;color:var(--accent-soft)}
+
+/* ============ 管理员页 ============ */
+.acard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:11px}
+.ahero{text-align:center;background:linear-gradient(135deg,#1c1e21,#262a30);
+  border-top:2px solid var(--accent)}
+.atag{display:inline-block;font-size:9px;letter-spacing:3px;color:var(--accent);
+  border:1px solid var(--moss);border-radius:999px;padding:2px 9px;margin-bottom:8px}
+.atitle{font-size:21px;font-weight:600;text-align:center}
+.asub{font-size:11px;color:#a8b4b0;margin-top:5px;text-align:center}
+.chead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.ctitle{font-size:13px;font-weight:600}
+.csub{font-size:10px;color:var(--ink-4)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row-label{font-size:12px;color:var(--ink-3)}
+.row-value{font-size:12px;color:var(--ink);font-weight:500}
+.row-value.ok{color:var(--accent)}
+.etip{font-size:10.5px;color:var(--ink-4);line-height:1.55;margin-top:9px}
+.chk{display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:none}
+.dot{width:7px;height:7px;border-radius:50%;margin-right:9px;background:var(--accent)}
+.chk-label{font-size:12px;flex:1}
+.chk-detail{font-size:10.5px;color:var(--ink-4);text-align:right}
+.stats{display:flex;justify-content:space-around;padding:6px 0 12px}
+.stat{text-align:center}
+.stat-num{font-size:22px;font-weight:600;color:var(--accent);display:block;line-height:1.2}
+.stat-label{font-size:10px;color:var(--ink-4)}
+.abtn{display:flex;align-items:center;justify-content:center;background:var(--chip);
+  border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--ink);
+  padding:12px 0;font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- ① 首页 -->
+<div class="wrap"><div class="plabel">① 首页</div>
+<div class="phone">
+  <div class="navbar">今天吃森么</div>
+  <div class="screen">
+    <div class="hero">
+      <div class="logo"><img src="../miniprogram/images/logo.png"></div>
+      <div class="brand">今天吃森么</div>
+      <div class="greeting">中午好呀</div>
+      <div class="greeting-sub">纠结的时间，够你多吃两口了</div>
+    </div>
+    <div class="cta">今天吃森么<span class="cta-arrow">→</span></div>
+    <div class="cta-note">选几个标签，帮你从真实菜单里挑一道</div>
+    <div class="admin-link"><span class="admin-link-text">管理员 · 环境与自检</span></div>
+    <div class="foot">今天吃森么 · 校园选餐决策工具</div>
+  </div>
+</div></div>
+
+<!-- ② pick 第1题 -->
+<div class="wrap"><div class="plabel">② 筛选 · 第 1/7 题</div>
+<div class="phone">
+  <div class="navbar">这顿想吃啥</div>
+  <div class="screen">
+    <div class="phero">
+      <span class="kicker">STEP 1 / 2</span>
+      <div class="ptitle">这顿想吃啥？</div>
+      <div class="psub">一步一个问题，不想选就跳过</div>
+      <div class="steps">
+        <div class="sdot on">1</div><div class="sdot">2</div><div class="sdot">3</div>
+        <div class="sdot">4</div><div class="sdot">5</div><div class="sdot">6</div><div class="sdot">7</div>
+      </div>
+      <div class="meter"><div class="meter-bar"><div class="meter-fill" style="width:14%"></div></div>
+        <div class="count"><span class="count-num">2</span><span class="count-label">项已选</span></div></div>
+      <div class="psummary none">没选也没关系，可以直接看结果</div>
+    </div>
+    <div class="gcard">
+      <div class="ghead"><span class="gidx">1 / 7</span><span class="gtitle">哪一餐</span><span class="gtype">可多选</span></div>
+      <div class="tags">
+        <span class="tag">早餐</span>
+        <span class="tag on">午餐<span class="tick">✓</span></span>
+        <span class="tag on">晚餐<span class="tick">✓</span></span>
+      </div>
+    </div>
+    <div class="pnav"><div class="prev off">← 上一题</div><div class="next">下一题 →</div></div>
+    <div class="pgo">今天吃森么<span class="pgo-arrow">→</span></div>
+    <div class="pfoot">选的只影响这一次，不会存成固定口味</div>
+  </div>
+</div></div>
+
+<!-- ③ pick 第5题 -->
+<div class="wrap"><div class="plabel">③ 筛选 · 第 5/7 题</div>
+<div class="phone">
+  <div class="navbar">这顿想吃啥</div>
+  <div class="screen">
+    <div class="phero">
+      <span class="kicker">STEP 1 / 2</span>
+      <div class="ptitle">这顿想吃啥？</div>
+      <div class="psub">一步一个问题，不想选就跳过</div>
+      <div class="steps">
+        <div class="sdot past">1</div><div class="sdot past">2</div><div class="sdot past">3</div>
+        <div class="sdot past">4</div><div class="sdot on">5</div><div class="sdot">6</div><div class="sdot">7</div>
+      </div>
+      <div class="meter"><div class="meter-bar"><div class="meter-fill" style="width:71%"></div></div>
+        <div class="count"><span class="count-num">5</span><span class="count-label">项已选</span></div></div>
+      <div class="psummary">¥40以内 · 荤 · 午餐/晚餐</div>
+    </div>
+    <div class="gcard">
+      <div class="ghead"><span class="gidx">5 / 7</span><span class="gtitle">不想吃的主食</span><span class="gtype">可多选</span></div>
+      <div class="tags">
+        <span class="tag on">都可以吃<span class="tick">✓</span></span>
+        <span class="tag">不吃米饭</span>
+        <span class="tag">不吃面</span>
+        <span class="tag">不吃粉</span>
+        <span class="tag">不喝粥</span>
+      </div>
+    </div>
+    <div class="pnav"><div class="prev">← 上一题</div><div class="next">下一题 →</div></div>
+    <div class="pgo">今天吃森么<span class="pgo-arrow">→</span></div>
+    <div class="pfoot">选的只影响这一次，不会存成固定口味</div>
+  </div>
+</div></div>
+
+<!-- ④ pick 完成页 -->
+<div class="wrap"><div class="plabel">④ 筛选 · 完成页</div>
+<div class="phone">
+  <div class="navbar">这顿想吃啥</div>
+  <div class="screen">
+    <div class="phero">
+      <span class="kicker">STEP 1 / 2</span>
+      <div class="ptitle">这顿想吃啥？</div>
+      <div class="psub">一步一个问题，不想选就跳过</div>
+      <div class="steps">
+        <div class="sdot past">1</div><div class="sdot past">2</div><div class="sdot past">3</div>
+        <div class="sdot past">4</div><div class="sdot past">5</div><div class="sdot past">6</div><div class="sdot past">7</div>
+      </div>
+      <div class="meter"><div class="meter-bar"><div class="meter-fill" style="width:100%"></div></div>
+        <div class="count"><span class="count-num">5</span><span class="count-label">项已选</span></div></div>
+      <div class="psummary">¥40以内 · 荤 · 午餐/晚餐 · 主食都可以吃</div>
+    </div>
+    <div class="donecard">
+      <div class="done-t">选好了 ✓</div>
+      <div class="done-s">已按你选的条件去挑</div>
+      <div class="done-h">← 回第 1 题改一改</div>
+    </div>
+    <div class="pnav"><div class="prev">← 上一题</div><div class="next">改完了 →</div></div>
+    <div class="pgo">今天吃森么<span class="pgo-arrow">→</span></div>
+    <div class="pfoot">选的只影响这一次，不会存成固定口味</div>
+  </div>
+</div></div>
+
+<!-- ⑤ 推荐页 -->
+<div class="wrap"><div class="plabel">⑤ 推荐结果页</div>
+<div class="phone">
+  <div class="navbar">今天吃森么</div>
+  <div class="screen">
+    <div class="topbar"><span class="tb-meal">午餐、晚餐</span><span class="tb-sep">·</span><span class="tb-count">18 道候选</span></div>
+    <div class="fbar">
+      <div class="fhead">
+        <div class="fleft">
+          <div class="flabel">本次筛选</div>
+          <div class="fsum">¥40以内 · 荤 · 主食都可以吃</div>
+        </div>
+        <div class="farrow">▼</div>
+      </div>
+    </div>
+
+    <div class="main-card">
+      <div class="main-tag">今天就吃这个</div>
+      <div class="main-name">打抛牛肉饭</div>
+      <div class="main-meta">
+        <span class="m-item">提走</span><span class="m-dot">·</span><span class="m-item">堕落街</span>
+      </div>
+      <div class="main-facts">
+        <div class="fact"><span class="fact-num">¥20</span><span class="fact-label">价格</span></div>
+        <div class="fact"><span class="fact-num">微辣</span><span class="fact-label">辣度</span></div>
+        <div class="fact"><span class="fact-num">荤</span><span class="fact-label">荤素</span></div>
+        <div class="fact"><span class="fact-num">650</span><span class="fact-label">千卡</span></div>
+      </div>
+      <div class="why">
+        <span class="why-i">· 对口：重口·下饭</span>
+        <span class="why-i">· ¥20，在预算内 · 提走</span>
+      </div>
+      <div class="mtags"><span class="mtag">重口</span><span class="mtag">下饭</span><span class="mtag">热乎</span></div>
+      <div class="acts">
+        <div class="act act-p">就吃这个</div>
+        <div class="act act-g">换一个</div>
+      </div>
+      <div class="fbrow">
+        <span class="fbh">吃过之后觉得？</span>
+        <div class="fbbtns"><span class="fbbtn">👍 好吃</span><span class="fbbtn">👎 一般</span></div>
+      </div>
+    </div>
+
+    <div class="sec-title">也可以考虑</div>
+    <div class="alt"><div class="alt-left"><span class="alt-name">黑金卤肉饭</span>
+      <span class="alt-meta">食餐饱 · ¥20 · 不辣</span><span class="alt-why">对口：下饭·家常</span></div>
+      <span class="alt-score">2.9</span></div>
+    <div class="alt"><div class="alt-left"><span class="alt-name">香菜牛肉饭</span>
+      <span class="alt-meta">湘粤味 · ¥20 · 微辣</span><span class="alt-why">对口：下饭·重口</span></div>
+      <span class="alt-score">2.7</span></div>
+    <div class="others-toggle">还有 15 道 ▼</div>
+    <div class="rfoot"><span class="rfoot-src">数据来源：云数据库</span><span class="rfoot-link">重选条件 →</span></div>
+  </div>
+</div></div>
+
+<!-- ⑥ 管理员页 -->
+<div class="wrap"><div class="plabel">⑥ 管理员 · 自检页</div>
+<div class="phone">
+  <div class="navbar">环境与自检</div>
+  <div class="screen">
+    <div class="acard ahero">
+      <div class="atag">ADMIN</div>
+      <div class="atitle">环境与自检</div>
+      <div class="asub">前后端地基信息 · 仅管理员使用</div>
+    </div>
+    <div class="acard">
+      <div class="chead"><span class="ctitle">环境</span><span class="csub">基础库 3.0.0 · devtools</span></div>
+      <div class="row"><span class="row-label">云开发环境</span><span class="row-value ok">PUT_YOUR_ENV_ID_HERE</span></div>
+      <div class="etip">环境已连接。核对 ID 请在开发者工具「云开发 → 设置 → 环境设置」里看，无需复制。</div>
+    </div>
+    <div class="acard">
+      <div class="chead"><span class="ctitle">自检项</span><span class="csub">已完成</span></div>
+      <div class="chk"><span class="dot"></span><span class="chk-label">云开发初始化</span><span class="chk-detail">环境已连接</span></div>
+      <div class="chk"><span class="dot"></span><span class="chk-label">数据库连接</span><span class="chk-detail">db 实例可用</span></div>
+      <div class="chk"><span class="dot"></span><span class="chk-label">三个集合</span><span class="chk-detail">dishes / tastes / records</span></div>
+      <div class="chk"><span class="dot"></span><span class="chk-label">菜品数据</span><span class="chk-detail">21 条，够跑了</span></div>
+    </div>
+    <div class="acard">
+      <div class="chead"><span class="ctitle">数据量</span></div>
+      <div class="stats">
+        <div class="stat"><span class="stat-num">21</span><span class="stat-label">菜品</span></div>
+        <div class="stat"><span class="stat-num">1</span><span class="stat-label">口味档案</span></div>
+        <div class="stat"><span class="stat-num">37</span><span class="stat-label">吃过记录</span></div>
+      </div>
+      <div class="row"><span class="row-label">推荐页读到的菜品</span><span class="row-value">18 条 · 云数据库</span></div>
+      <div class="etip">这一行是推荐页真正在用的一份（只含在售）；上面「菜品」是云端集合的原始行数。</div>
+      <div class="abtn" style="margin-top:10px">清空本地菜单缓存</div>
+    </div>
+  </div>
+</div></div>
+
+</body>
+</html>

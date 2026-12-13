@@ -1,0 +1,339 @@
+/* 筛选标签页 —— 一屏一种 tag，逐步推进（2026-11-14 改版）
+ * 视觉：头版渐变 + 组进度点 + 当前组卡片滑入 + 底部步进条 + 主 CTA。
+ * 动效延续全局「一次性横向轻滑、进场即静止」，无 infinite 循环。
+ */
+
+.pick {
+  padding-bottom: 56rpx;
+}
+
+/* ── 头版 ── */
+.pick-hero {
+  background: linear-gradient(135deg, #1c1e21, #262a30);
+  border: 1rpx solid var(--line);
+  border-top: 2rpx solid var(--accent);
+  border-radius: 24rpx;
+  padding: 40rpx 32rpx 36rpx;
+  margin-bottom: 32rpx;
+}
+
+.pick-kicker {
+  display: inline-block;
+  font-size: 20rpx;
+  letter-spacing: 4rpx;
+  color: var(--accent);
+  border: 1rpx solid var(--moss);
+  border-radius: 999rpx;
+  padding: 4rpx 18rpx;
+  margin-bottom: 20rpx;
+}
+
+.pick-title {
+  font-size: 48rpx;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+  border-left: 4rpx solid var(--accent);   /* 408 的 .blk h2 手法 */
+  padding-left: 18rpx;
+}
+
+.pick-sub {
+  font-size: 25rpx;
+  color: #a8b4b0;
+  margin-top: 14rpx;
+  margin-bottom: 28rpx;
+  padding-left: 22rpx;
+}
+
+/* ── 组进度点：可点直达 ── */
+.pick-steps {
+  display: flex;
+  gap: 14rpx;
+  margin-bottom: 26rpx;
+  padding-left: 22rpx;
+}
+
+.pick-step-dot {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  color: var(--ink-4);
+  background: var(--card-2);
+  border: 1rpx solid var(--line);
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+/* 当前题：霓虹描边 */
+.pick-step-dot--on {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+/* 走过的题：苔藓绿淡底，提示"回来改也行" */
+.pick-step-dot--past {
+  color: var(--accent-soft);
+  background: var(--accent-bg);
+  border-color: var(--moss);
+}
+
+/* ── 进度条 + 计数 ── */
+.pick-meter {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.pick-meter-bar {
+  flex: 1;
+  height: 12rpx;
+  background: var(--card-2);
+  border: 1rpx solid var(--line);
+  border-radius: 999rpx;
+  overflow: hidden;
+}
+
+.pick-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--moss), var(--accent));
+  border-radius: 999rpx;
+  /* 状态过渡：切题时平滑推进，不是循环动画 */
+  transition: width 0.38s cubic-bezier(0.22, 0.8, 0.28, 1);
+}
+
+.pick-count {
+  margin-left: 20rpx;
+  display: flex;
+  align-items: baseline;
+  flex-shrink: 0;
+}
+
+.pick-count-num {
+  font-size: 44rpx;
+  font-weight: 600;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.pick-count-label {
+  font-size: 20rpx;
+  color: var(--ink-4);
+  margin-left: 6rpx;
+}
+
+.pick-summary {
+  font-size: 23rpx;
+  color: var(--accent-soft);
+  line-height: 1.6;
+  word-break: break-all;
+  padding-top: 18rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.pick-summary--none { color: var(--ink-4); }
+
+/* ── 当前组卡片 ── */
+.group-card {
+  background: var(--card);
+  border: 1rpx solid var(--line);
+  border-radius: 24rpx;
+  padding: 34rpx 30rpx 30rpx;
+  margin-bottom: 28rpx;
+  min-height: 260rpx;   /* 单卡形态下给足呼吸感，切题时不跳动 */
+  /* 卡顶霓虹细线：与头版 border-top 同手法，页面上下有呼应 */
+  border-top: 2rpx solid var(--moss);
+  box-shadow: 0 10rpx 28rpx rgba(0, 0, 0, 0.22);
+}
+
+.group-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.group-index {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accent);   /* 题号升为霓虹块，一眼看到"第几题" */
+  border-radius: 10rpx;
+  padding: 4rpx 16rpx;
+  margin-right: 18rpx;
+  letter-spacing: 1rpx;
+}
+
+.group-title {
+  flex: 1;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--ink);
+  /* 与 pick-title 同族的左侧霓虹竖条，头版 → 卡片视觉连续 */
+  border-left: 4rpx solid var(--accent);
+  padding-left: 18rpx;
+}
+
+.group-type {
+  font-size: 20rpx;
+  color: var(--ink-4);
+}
+
+/* ── 标签：大格子化（逐步形态一屏只有几个 tag，可以放大好点） ── */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18rpx;
+  margin: 0;
+}
+
+.tag {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 36rpx;
+  border-radius: 18rpx;          /* 圆角矩形格，不再是小胶囊 */
+  background: var(--card-2);
+  border: 2rpx solid var(--line);
+  transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.tag-text {
+  font-size: 29rpx;
+  color: var(--ink-2);
+}
+
+.tag--on {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+
+.tag--on .tag-text {
+  color: var(--accent-soft);
+  font-weight: 600;
+}
+
+/* 勾选标记：横向轻滑入（全局一次性动画），和全站统一 */
+.tag-tick {
+  font-size: 22rpx;
+  color: var(--accent);
+  margin-left: 10rpx;
+  animation: tickIn 0.24s ease-out both;
+}
+
+/* ── 完成页 ── */
+.done-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 56rpx 26rpx;
+}
+
+.done-title {
+  font-size: 40rpx;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 16rpx;
+}
+
+.done-sub {
+  font-size: 25rpx;
+  color: var(--ink-2);
+}
+
+.done-sub--none { color: var(--ink-4); }
+
+.done-hint {
+  margin-top: 28rpx;
+  font-size: 23rpx;
+  color: var(--ink-4);
+}
+
+/* ── 步进条：两颗胶囊按钮（左描边 / 右霓虹），贴主题非裸文本 ── */
+.pick-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  margin-bottom: 24rpx;
+}
+
+.pick-prev,
+.pick-next {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27rpx;
+  font-weight: 500;
+  padding: 22rpx 0;
+  border-radius: 999rpx;
+  letter-spacing: 1rpx;
+  transition: transform 0.16s ease, background 0.18s ease,
+    border-color 0.18s ease, opacity 0.18s ease;
+}
+
+/* 左：幽灵胶囊（描边），第一题置灰禁点 */
+.pick-prev {
+  color: var(--ink-2);
+  background: var(--card);
+  border: 1rpx solid var(--line);
+}
+
+.pick-prev--off {
+  opacity: 0.38;
+}
+
+/* 右：霓虹实底胶囊，与主 CTA 同族但矮一档（视觉层级：CTA > 下一步） */
+.pick-next {
+  color: var(--on-accent);
+  background: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 8rpx 20rpx rgba(162, 211, 50, 0.16);
+}
+
+/* ── 底部操作：完成页之外给主 CTA 一层描边卡托底（只在最后一步露出） ── */
+.pick-actions {
+  margin-top: 20rpx;
+}
+
+/* 完成页时步进区只剩一颗「改完了」，主 CTA 顶上去，间距收拢 */
+.pick-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  border-radius: 999rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  padding: 30rpx 0;
+  line-height: 1.4;
+  letter-spacing: 2rpx;
+  box-shadow: 0 12rpx 32rpx rgba(162, 211, 50, 0.18);
+  margin: 0;
+}
+
+.pick-go::after { border: none; }
+
+.pick-go-arrow {
+  font-size: 32rpx;
+  margin-left: 16rpx;
+  opacity: 0.72;
+}
+
+.pick-clear {
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--ink-4);
+  padding: 24rpx 0 8rpx;
+}
+
+.pick-foot {
+  text-align: center;
+  padding-top: 20rpx;
+}

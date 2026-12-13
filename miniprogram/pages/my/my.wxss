@@ -1,0 +1,300 @@
+/* 我的投稿 —— 状态色是本页唯一的信息色：
+ *   待审核 = 雾白灰（中性）
+ *   已通过 = 霓虹黄绿（成功）
+ *   已驳回 = 猩红（需要用户处理）
+ * 其余保持低对比，避免整页花掉。
+ */
+
+.my {
+  padding-bottom: 120rpx;
+}
+
+.my-hero {
+  padding: 8rpx 8rpx 26rpx;
+}
+
+.my-kicker {
+  font-size: 20rpx;
+  letter-spacing: 4rpx;
+  color: var(--accent);
+  margin-bottom: 10rpx;
+}
+
+.my-title {
+  font-size: 46rpx;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.my-sub {
+  font-size: 24rpx;
+  color: var(--ink-3);
+  margin-top: 10rpx;
+}
+
+/* ── 统计 ── */
+.stat-row {
+  display: flex;
+  background: var(--card);
+  border: 1rpx solid var(--line);
+  border-radius: 20rpx;
+  padding: 24rpx 0;
+  margin-bottom: 20rpx;
+}
+
+.stat-cell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-num {
+  font-size: 44rpx;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.stat-num--pending { color: var(--ink-2); }
+.stat-num--approved { color: var(--accent); }
+.stat-num--rejected { color: var(--warn); }
+
+.stat-label {
+  font-size: 21rpx;
+  color: var(--ink-4);
+  margin-top: 4rpx;
+}
+
+/* ── 管理员入口 ── */
+.admin-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--accent-bg);
+  border: 1rpx solid var(--moss);
+  border-radius: 16rpx;
+  padding: 22rpx 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.admin-entry-text {
+  font-size: 28rpx;
+  color: var(--accent-soft);
+  font-weight: 600;
+}
+
+.admin-entry-sub {
+  font-size: 21rpx;
+  color: var(--ink-3);
+}
+
+/* ── Tab ── */
+.my-tabs {
+  display: flex;
+  margin-bottom: 18rpx;
+}
+
+.my-tab {
+  font-size: 25rpx;
+  color: var(--ink-3);
+  background: var(--card-2);
+  border: 1rpx solid var(--line);
+  border-radius: 999rpx;
+  padding: 12rpx 28rpx;
+  margin-right: 14rpx;
+}
+
+.my-tab--on {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── 投稿卡 ── */
+.sub-card {
+  background: var(--card);
+  border: 1rpx solid var(--line);
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 18rpx;
+}
+
+.sub-main {
+  display: flex;
+  align-items: flex-start;
+}
+
+.sub-cover {
+  width: 170rpx;
+  height: 170rpx;
+  border-radius: 14rpx;
+  margin-right: 20rpx;
+  background: var(--card-2);
+  flex-shrink: 0;
+}
+
+.sub-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sub-info--full {
+  width: 100%;
+}
+
+.sub-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.sub-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--ink);
+  margin-right: 12rpx;
+  word-break: break-all;
+}
+
+.sub-meta {
+  font-size: 23rpx;
+  color: var(--ink-3);
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+.sub-time {
+  font-size: 21rpx;
+  color: var(--ink-4);
+  margin-top: 8rpx;
+}
+
+/* ── 状态徽标 ── */
+.badge {
+  font-size: 20rpx;
+  border-radius: 999rpx;
+  padding: 4rpx 16rpx;
+  flex-shrink: 0;
+  line-height: 1.5;
+}
+
+.badge--pending {
+  color: var(--ink-2);
+  background: var(--chip);
+  border: 1rpx solid var(--line);
+}
+
+.badge--approved {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.badge--rejected {
+  color: var(--warn);
+  background: var(--warn-bg);
+  border: 1rpx solid var(--warn);
+}
+
+/* ── 驳回原因 ── */
+.reject {
+  margin-top: 14rpx;
+  background: var(--warn-bg);
+  border-left: 4rpx solid var(--warn);
+  border-radius: 8rpx;
+  padding: 12rpx 16rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.reject-label {
+  font-size: 20rpx;
+  color: var(--warn);
+  margin-bottom: 4rpx;
+}
+
+.reject-text {
+  font-size: 22rpx;
+  color: var(--ink-2);
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+/* ── 空态 ── */
+.empty {
+  text-align: center;
+  padding: 56rpx 24rpx 32rpx;
+}
+
+.empty-title {
+  display: block;
+  font-size: 30rpx;
+  color: var(--ink-2);
+  margin-bottom: 10rpx;
+}
+
+.empty-sub {
+  display: block;
+  font-size: 22rpx;
+  color: var(--ink-4);
+  line-height: 1.6;
+  margin-bottom: 24rpx;
+}
+
+/* ── 通用 ── */
+.loading-hint {
+  text-align: center;
+  padding: 40rpx 0;
+}
+
+.btn {
+  margin: 16rpx 0 8rpx;
+  background: var(--chip);
+  color: var(--ink);
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  padding: 18rpx 0;
+  border: 1rpx solid var(--line);
+}
+
+.btn::after { border: none; }
+
+.btn--go {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  font-weight: 600;
+}
+
+.btn--ghost {
+  background: var(--card-2);
+  color: var(--accent-soft);
+  border: 2rpx solid var(--moss);
+}
+
+.card--warn {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+}
+
+.warn-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--warn);
+  margin-bottom: 10rpx;
+}
+
+.warn-body {
+  font-size: 24rpx;
+  color: var(--ink-2);
+  line-height: 1.7;
+  margin-bottom: 12rpx;
+}
+
+.my-foot {
+  text-align: center;
+  padding: 24rpx 16rpx 0;
+}

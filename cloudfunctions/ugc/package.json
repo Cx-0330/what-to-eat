@@ -1,0 +1,9 @@
+{
+  "name": "ugc",
+  "version": "1.0.0",
+  "description": "UGC 用户共建：投稿 / 内容安全检测 / 人工审核 / 旧数据迁移",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

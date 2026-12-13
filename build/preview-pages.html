@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:#141619;--card:#222529;--card-2:#1e2126;--chip:#262a30;
+  --ink:#e3e5e6;--ink-2:#c6ccd2;--ink-3:#929ba3;--ink-4:#727b84;
+  --accent:#a2d332;--accent-soft:#c6e57e;--accent-bg:#26310f;
+  --moss:#4b6b3f;--line:#3a4149;--ok:#4dbd7a;--warn:#ef8a8a;
+  --warn-bg:#3a2222;--on-accent:#141619;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0c0d0f;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+     display:flex;gap:22px;padding:24px;justify-content:center;flex-wrap:wrap}
+.phone{width:340px;background:var(--bg);color:var(--ink);border-radius:28px;
+       overflow:hidden;box-shadow:0 12px 40px #000;border:1px solid #2a2d31}
+.navbar{height:44px;background:#1c1e21;display:flex;align-items:center;justify-content:center;
+        font-size:15px;color:#fff;border-bottom:1px solid #000}
+.screen{padding:22px 15px 28px;min-height:660px;display:flex;flex-direction:column}
+.lbl{font:12px/1.4 monospace;color:#8a939b;text-align:center;padding:8px}
+
+/* 首页 */
+.hero{text-align:center;padding:26px 14px 24px;border-radius:12px;
+  background:linear-gradient(135deg,#1c1e21,#262a30);
+  border:1px solid var(--line);border-top:2px solid var(--accent);margin-bottom:22px}
+.logo{width:54px;height:54px;border-radius:12px;margin:0 auto 12px}
+.logo img{width:100%;height:100%;border-radius:12px;display:block}
+.brand{font-size:13px;letter-spacing:2px;color:var(--ink-4);margin-bottom:14px}
+.greeting{font-size:29px;font-weight:600;color:var(--ink);line-height:1.25}
+.greeting-sub{font-size:13px;color:#a8b4b0;margin-top:6px}
+.cta{display:flex;align-items:center;justify-content:center;background:var(--accent);
+  color:var(--on-accent);border:none;border-radius:999px;font-size:21px;font-weight:600;
+  padding:19px 0;width:100%;letter-spacing:3px;box-shadow:0 6px 16px rgba(162,211,50,.18)}
+.cta-arrow{font-size:20px;margin-left:7px;opacity:.72;letter-spacing:0}
+.cta-note{text-align:center;font-size:11.5px;color:var(--ink-4);margin-top:10px;margin-bottom:20px}
+.admin-link{text-align:center;margin-top:auto;padding:16px 0 4px}
+.admin-link-text{font-size:11px;color:var(--ink-4);border-bottom:1px solid var(--line);padding:6px 12px}
+.foot{text-align:center;font-size:10.5px;color:var(--ink-4);padding:12px 0 0}
+
+/* pick 页 */
+.pick-hero{background:linear-gradient(135deg,#1c1e21,#262a30);border:1px solid var(--line);
+  border-top:2px solid var(--accent);border-radius:12px;padding:20px 16px 18px;margin-bottom:16px}
+.kicker{display:inline-block;font-size:10px;letter-spacing:2px;color:var(--accent);
+  border:1px solid var(--moss);border-radius:999px;padding:2px 9px;margin-bottom:10px}
+.ptitle{font-size:23px;font-weight:600;color:var(--ink);border-left:2px solid var(--accent);padding-left:9px}
+.psub{font-size:12px;color:#a8b4b0;margin:7px 0 16px 11px}
+.meter{display:flex;align-items:center;margin-bottom:10px}
+.meter-bar{flex:1;height:6px;background:var(--card-2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.meter-fill{height:100%;background:linear-gradient(90deg,var(--moss),var(--accent));border-radius:999px}
+.count{margin-left:10px;display:flex;align-items:baseline}
+.count-num{font-size:22px;font-weight:600;color:var(--accent)}
+.count-label{font-size:10px;color:var(--ink-4);margin-left:3px}
+.psummary{font-size:11px;color:var(--accent-soft);padding-top:9px;border-top:1px solid var(--line);line-height:1.5}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px;margin-bottom:10px}
+.ghead{display:flex;align-items:center;margin-bottom:10px}
+.gidx{font-size:10px;font-weight:600;color:var(--on-accent);background:var(--moss);border-radius:4px;padding:1px 6px;margin-right:8px}
+.gtitle{flex:1;font-size:14px;font-weight:600}
+.gtype{font-size:10px;color:var(--ink-4)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12.5px;color:var(--ink-3);background:var(--chip);border:2px solid transparent;
+  border-radius:999px;padding:6px 13px}
+.tag.on{color:var(--accent-soft);background:var(--accent-bg);border-color:var(--accent)}
+.pick-go{display:flex;align-items:center;justify-content:center;background:var(--accent);
+  color:var(--on-accent);border:none;border-radius:999px;font-size:16px;font-weight:600;
+  padding:15px 0;width:100%;box-shadow:0 6px 16px rgba(162,211,50,.18);margin-top:6px}
+.pick-go-arrow{margin-left:8px;opacity:.72}
+.pick-foot{text-align:center;font-size:10.5px;color:var(--ink-4);padding-top:12px}
+</style>
+</head>
+<body>
+
+<div>
+  <div class="lbl">首页 · 用户入口（去🍚、去前置问卷）</div>
+  <div class="phone">
+    <div class="navbar">今天吃森么</div>
+    <div class="screen">
+      <div class="hero">
+        <div class="logo"><img src="../miniprogram/images/logo.png"></div>
+        <div class="brand">今天吃森么</div>
+        <div class="greeting">晚上好</div>
+        <div class="greeting-sub">辛苦一天，吃点想吃的</div>
+      </div>
+      <div class="cta">今天吃森么<span class="cta-arrow">→</span></div>
+      <div class="cta-note">选几个口味标签，帮你出一道</div>
+      <div class="admin-link"><span class="admin-link-text">管理员 · 环境与自检</span></div>
+      <div class="foot">今天吃森么 · 校园选餐决策工具</div>
+    </div>
+  </div>
+</div>
+
+<div>
+  <div class="lbl">新第二页 · 筛选标签（带动画）</div>
+  <div class="phone">
+    <div class="navbar">这顿想吃啥</div>
+    <div class="screen">
+      <div class="pick-hero">
+        <span class="kicker">STEP 1 / 2</span>
+        <div class="ptitle">这顿想吃啥？</div>
+        <div class="psub">挑几个标签，帮你从菜单里选一道</div>
+        <div class="meter"><div class="meter-bar"><div class="meter-fill" style="width:50%"></div></div>
+          <div class="count"><span class="count-num">3</span><span class="count-label">项已选</span></div></div>
+        <div class="psummary">¥10以内 · 不辣 · 清淡</div>
+      </div>
+
+      <div class="gcard">
+        <div class="ghead"><span class="gidx">01</span><span class="gtitle">预算</span><span class="gtype">单选</span></div>
+        <div class="tags"><span class="tag">不限</span><span class="tag">8元</span><span class="tag on">10元</span><span class="tag">15元</span><span class="tag">20元</span></div>
+      </div>
+      <div class="gcard">
+        <div class="ghead"><span class="gidx">02</span><span class="gtitle">辣度</span><span class="gtype">单选</span></div>
+        <div class="tags"><span class="tag">不限</span><span class="tag on">不辣</span><span class="tag">微辣</span><span class="tag">中辣</span><span class="tag">重辣</span></div>
+      </div>
+      <div class="gcard">
+        <div class="ghead"><span class="gidx">03</span><span class="gtitle">荤素</span><span class="gtype">单选</span></div>
+        <div class="tags"><span class="tag on">不限</span><span class="tag">荤</span><span class="tag">素</span></div>
+      </div>
+      <div class="gcard">
+        <div class="ghead"><span class="gidx">04</span><span class="gtitle">想吃什么味道</span><span class="gtype">可多选</span></div>
+        <div class="tags"><span class="tag on">清淡</span><span class="tag">重口</span><span class="tag">家常</span><span class="tag">下饭</span><span class="tag">酸甜</span></div>
+      </div>
+
+      <div class="pick-go">今天吃森么<span class="pick-go-arrow">→</span></div>
+      <div class="pick-foot">选的只影响这一次，不会存成固定口味</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

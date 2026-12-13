@@ -1,0 +1,633 @@
+/* 一键推荐页 —— 408 深色主题
+ * 主线：主推卡片是整个页面唯一的高亮块，霓虹黄绿只给它，
+ * 备选和折叠区一律低对比，保证「一眼看到答案」。
+ */
+
+.container {
+  padding-bottom: 48rpx;
+}
+
+/* ── 顶栏 ── */
+.topbar {
+  display: flex;
+  align-items: baseline;
+  padding: 20rpx 8rpx 24rpx;
+}
+
+.topbar-meal {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.topbar-sep {
+  color: var(--ink-4);
+  margin: 0 12rpx;
+  font-size: 24rpx;
+}
+
+.topbar-count {
+  font-size: 24rpx;
+  color: var(--ink-3);
+}
+
+/* ── 本次筛选条 ── */
+.filter-bar {
+  background: var(--card-2);
+  border: 1rpx solid var(--line);
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+  overflow: hidden;
+}
+
+.filter-head {
+  display: flex;
+  align-items: flex-start;
+  padding: 20rpx 24rpx;
+}
+
+/* 左边（标签+摘要）可以换行撑宽，右边箭头固定 */
+.filter-head-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.filter-label {
+  font-size: 24rpx;
+  color: var(--ink-2);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.filter-summary {
+  font-size: 22rpx;
+  color: var(--accent);
+  margin-top: 6rpx;
+  line-height: 1.5;
+  /* 不再用 nowrap + ellipsis：条件多时截断会让用户看不出自己勾了什么 */
+  word-break: break-all;
+}
+
+.filter-summary--none {
+  color: var(--ink-4);
+}
+
+.filter-arrow {
+  font-size: 20rpx;
+  color: var(--ink-4);
+  margin-left: 12rpx;
+  flex-shrink: 0;
+  margin-top: 6rpx;
+}
+
+.filter-body {
+  border-top: 1rpx solid var(--line);
+  padding: 20rpx 24rpx 24rpx;
+}
+
+.filter-group {
+  margin-bottom: 20rpx;
+}
+
+.filter-group-title {
+  display: block;
+  font-size: 22rpx;
+  color: var(--ink-4);
+  margin-bottom: 12rpx;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* 每个选项固定占一半宽，两列对齐。
+   为什么是两列而不是三列：
+     三列时 1/3 宽只有约 210rpx，装不下「不吃米饭」4 个字，被迫把字号压到 20rpx
+     （≈10px），真机上小到看不清 —— 为了塞字数牺牲可读性是错的。
+     两列后每格约 320rpx，22rpx 字号能完整放下最长的 4 字标签，
+     代价是纵向多几行，但筛选面板本来就要滚动，可读性优先。 */
+.chip {
+  width: calc((100% - 12rpx) / 2);   /* 两列，减去一个 12rpx 间距 */
+  box-sizing: border-box;
+  font-size: 24rpx;
+  color: var(--ink-3);
+  background: var(--card);
+  border: 1rpx solid var(--line);
+  border-radius: 999rpx;
+  padding: 10rpx 8rpx;
+  margin: 0 12rpx 12rpx 0;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+
+/* 每行最后一个不吃右边距，避免网格整体左移 */
+.chip:nth-child(2n) {
+  margin-right: 0;
+}
+
+/* 选中态：霓虹暗底 + 霓虹描边，与口味页保持一致 */
+.chip--on {
+  color: var(--accent-soft);
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+
+/* 底部说明和清除按钮竖排：横排实测会把说明文字压成两行（"只影响这一次，不/会改你的口味档案"），
+   在 390px 屏上和清除按钮挤在一行永远不够宽。 */
+.filter-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 12rpx;
+}
+
+.filter-note {
+  font-size: 20rpx;
+  color: var(--ink-4);
+  line-height: 1.5;
+  margin-bottom: 16rpx;
+}
+
+.filter-clear {
+  font-size: 24rpx;
+  color: var(--accent);
+  background: transparent;
+  border: 1rpx solid var(--moss);
+  border-radius: 999rpx;
+  padding: 10rpx 28rpx;
+  margin: 0;
+  line-height: 1.5;
+  align-self: flex-start;
+}
+
+.filter-clear::after {
+  border: none;
+}
+
+/* ── 加载 ── */
+/* 静态提示，不再有循环呼吸动画 */
+.loading-text {
+  text-align: center;
+  color: var(--ink-3);
+  font-size: 28rpx;
+  padding: 40rpx 0;
+}
+
+/* ── 主推卡片 ── */
+.main-card {
+  background: linear-gradient(135deg, #1c1e21, #262a30);
+  border-top: 2rpx solid var(--accent);
+  border-radius: 24rpx;
+  padding: 36rpx 32rpx 32rpx;
+  margin-bottom: 24rpx;
+  border-left: 1rpx solid var(--line);
+  border-right: 1rpx solid var(--line);
+  border-bottom: 1rpx solid var(--line);
+}
+
+.main-tag-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.main-tag {
+  display: inline-block;
+  font-size: 22rpx;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 999rpx;
+  padding: 6rpx 20rpx;
+  font-weight: 600;
+}
+
+/* UGC 来源标记：不是主信息，低对比即可 */
+.main-src {
+  font-size: 20rpx;
+  color: var(--ink-4);
+  border: 1rpx solid var(--line);
+  border-radius: 999rpx;
+  padding: 3rpx 14rpx;
+  margin-left: 14rpx;
+}
+
+/* 投稿图：主推卡片里唯一的图片，圆角与卡片一致 */
+.main-photo {
+  width: 100%;
+  height: 360rpx;
+  border-radius: 16rpx;
+  margin-bottom: 22rpx;
+  background: var(--card-2);
+}
+
+.main-name {
+  font-size: 56rpx;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+  margin-bottom: 10rpx;
+}
+
+.main-meta {
+  display: flex;
+  align-items: center;
+  margin-bottom: 28rpx;
+}
+
+.meta-item {
+  font-size: 24rpx;
+  color: var(--ink-3);
+}
+
+.meta-dot {
+  font-size: 22rpx;
+  color: var(--ink-4);
+  margin: 0 10rpx;
+}
+
+/* 四个事实：价格/辣度/荤素/热量 */
+.main-facts {
+  display: flex;
+  background: var(--card-2);
+  border-radius: 16rpx;
+  padding: 20rpx 0;
+  margin-bottom: 24rpx;
+}
+
+.fact {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fact-num {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--accent);       /* 霓虹黄绿只用于关键数值 */
+  line-height: 1.3;
+}
+
+.fact-label {
+  font-size: 20rpx;
+  color: var(--ink-4);
+  margin-top: 2rpx;
+}
+
+/* 推荐理由 */
+.why-list {
+  margin-bottom: 20rpx;
+}
+
+.why-item {
+  display: block;
+  font-size: 24rpx;
+  color: var(--ink-2);
+  line-height: 1.8;
+}
+
+/* 标签 */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 28rpx;
+}
+
+.tag {
+  font-size: 22rpx;
+  color: var(--accent-soft);
+  background: var(--accent-bg);
+  border-radius: 8rpx;
+  padding: 6rpx 16rpx;
+  margin: 0 12rpx 12rpx 0;
+}
+
+/* 备注副标题：藏在 note 里的关键补充（按人头收费 / 套餐价 / 辣油自选），
+   次一级灰字 + 苔藓绿左边条，视觉上不抢主推，但信息不再被吞掉 */
+.main-note {
+  margin: -8rpx 0 24rpx;
+  padding: 14rpx 18rpx;
+  background: var(--card-2);
+  border-left: 4rpx solid var(--moss);
+  border-radius: 8rpx;
+}
+
+.main-note-text {
+  font-size: 23rpx;
+  color: var(--ink-2);
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+/* 主操作 —— 用 margin 而非 gap，兼容 iOS 14.5 以下的 WKWebView */
+.main-actions {
+  display: flex;
+  margin-bottom: 20rpx;
+}
+
+.main-actions .act:first-child {
+  margin-right: 16rpx;
+}
+
+.act {
+  flex: 1;
+  font-size: 30rpx;
+  border-radius: 16rpx;
+  padding: 22rpx 0;
+  font-weight: 600;
+  margin: 0;
+}
+
+.act::after {
+  border: none;
+}
+
+.act--primary {
+  background: var(--accent);
+  color: var(--on-accent);      /* 霓虹底上必须是深色字，408 的 pill 规则 */
+}
+
+.act--ghost {
+  background: var(--chip);
+  color: var(--ink);
+  border: 1rpx solid var(--line);
+}
+
+.act[disabled] {
+  background: var(--card-2);
+  color: var(--ink-4);
+}
+
+/* 反馈 —— 竖排两行。
+   横向排列实测在 390px 屏上必然溢出（提示文字 154px + 两个按钮 220px > 卡片内宽 326px），
+   所以 hint 独占一行、按钮另起一行居中，宽度就永远够。
+   注意：这里不用 flex 的 gap —— iOS 微信是 WKWebView，iOS 14.5 以下的 Safari 不支持 gap，
+   那类机型上按钮会彼此粘连。改用 margin 撑开间距，兼容性无死角。 */
+.fb-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 20rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.fb-hint {
+  font-size: 22rpx;
+  color: var(--ink-4);
+  white-space: nowrap;
+  margin-bottom: 14rpx;
+}
+
+.fb-btns {
+  display: flex;
+  justify-content: center;
+}
+
+.fb-btn {
+  font-size: 24rpx;
+  color: var(--ink-3);
+  background: var(--card-2);
+  border: 1rpx solid var(--line);
+  border-radius: 999rpx;
+  padding: 10rpx 26rpx;
+  white-space: nowrap;    /* 不加这条，按钮会被压窄到"好/吃"竖排 */
+  flex-shrink: 0;
+  line-height: 1.4;
+  text-align: center;
+  margin: 0 12rpx;        /* 替代 gap，兼容低版本 iOS */
+}
+
+.fb-btn--on {
+  color: var(--accent-soft);
+  background: var(--accent-bg);
+  border-color: var(--moss);
+}
+
+/* ── 放宽提示 ── */
+.relax-bar {
+  background: var(--warn-bg);
+  border: 1rpx solid #5a3232;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 24rpx;
+  font-size: 24rpx;
+  color: var(--warn);
+  line-height: 1.6;
+}
+
+/* ── 空态 ── */
+.card--empty {
+  border-color: var(--moss);
+}
+
+.empty-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 16rpx;
+}
+
+.empty-msg {
+  font-size: 26rpx;
+  color: var(--ink-2);
+  line-height: 1.7;
+  margin-bottom: 24rpx;
+}
+
+.why-block {
+  background: var(--card-2);
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 28rpx;
+}
+
+.why-title {
+  display: block;
+  font-size: 24rpx;
+  color: var(--ink-3);
+  margin-bottom: 12rpx;
+}
+
+.why-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6rpx 0;
+}
+
+.why-label {
+  font-size: 24rpx;
+  color: var(--ink-3);
+}
+
+.why-count {
+  font-size: 24rpx;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+/* ── 备选 ── */
+.section-title {
+  font-size: 26rpx;
+  color: var(--ink-3);
+  padding: 8rpx 8rpx 16rpx;
+}
+
+.alt-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card-2);
+  border-left: 4rpx solid var(--moss);
+  border-radius: 12rpx;
+  padding: 22rpx 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.alt-left {
+  flex: 1;
+  overflow: hidden;
+}
+
+.alt-name {
+  display: block;
+  font-size: 30rpx;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.alt-meta {
+  display: block;
+  font-size: 22rpx;
+  color: var(--ink-4);
+  margin-top: 6rpx;
+}
+
+.alt-why {
+  display: block;
+  font-size: 22rpx;
+  color: var(--ink-3);
+  margin-top: 6rpx;
+}
+
+.alt-score {
+  font-size: 22rpx;
+  color: var(--ink-4);
+  padding-left: 16rpx;
+}
+
+/* ── 折叠区 ── */
+.others-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx 0;
+  font-size: 26rpx;
+  color: var(--ink-3);
+}
+
+.chevron {
+  margin-left: 10rpx;
+  font-size: 20rpx;
+  color: var(--ink-4);
+}
+
+.others {
+  background: var(--card-2);
+  border-radius: 16rpx;
+  padding: 8rpx 24rpx;
+  margin-bottom: 24rpx;
+}
+
+.other-row {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.other-row:last-child {
+  border-bottom: none;
+}
+
+.other-name {
+  flex: 1;
+  font-size: 26rpx;
+  color: var(--ink-2);
+}
+
+.other-meta {
+  font-size: 22rpx;
+  color: var(--ink-4);
+  margin-right: 20rpx;
+}
+
+.other-price {
+  font-size: 24rpx;
+  color: var(--ink-3);
+}
+
+/* ── 底部 ── */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 24rpx 8rpx 0;
+  justify-content: center;
+}
+
+.foot-src {
+  font-size: 22rpx;
+  color: var(--ink-4);
+  margin-right: 8rpx;
+}
+
+.foot-link {
+  font-size: 24rpx;
+  color: var(--accent);
+}
+
+/* 按钮（与首页保持一致的基类，推荐页的按钮不显示默认边框） */
+.btn {
+  margin: 16rpx 0 24rpx;
+  background: var(--chip);
+  color: var(--ink);
+  border-radius: 16rpx;
+  font-size: 30rpx;
+  padding: 20rpx 0;
+  border: 1rpx solid var(--line);
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn--go {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  font-weight: 600;
+}
+
+/* ── 动效补充（第 6 模块）──────────────────────────────────────
+ * 全局 .tap 只给了基类 transition，但这些按钮类本身没写 transition，
+ * 且 .chip 的 transition:all 已含 transform。这里统一给可点元素补一条
+ * transform 过渡，保证 hover 缩放是「按下去」而不是「瞬移」。
+ * 注意：只写 transform，不要写 all —— 否则 .chip 选中变色也会跟着拖慢。
+ */
+.act, .fb-btn, .btn, .filter-clear, .foot-link,
+.others-toggle, .filter-head, .chip {
+  transition: transform 0.16s ease;
+}
+
+/* 展开的备选列表与折叠区淡入由全局 .fade-in / .item-in 提供 */
+
+/* 放宽提示出现时横向轻滑入（与全站入场形式统一） */
+@keyframes relaxIn {
+  from { opacity: 0; transform: translateX(-20rpx); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.relax-bar { animation: relaxIn 0.34s ease-out both; }

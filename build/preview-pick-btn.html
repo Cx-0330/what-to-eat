@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+:root{--bg:#141619;--accent:#a2d332;--on-accent:#141619;--ink-4:#727b84}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0c0d0f;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+     display:flex;justify-content:center;padding:24px}
+.phone{width:340px;background:var(--bg);border-radius:28px;overflow:hidden;
+       box-shadow:0 12px 40px #000;border:1px solid #2a2d31}
+.navbar{height:44px;background:#1c1e21;display:flex;align-items:center;justify-content:center;
+        font-size:15px;color:#fff;border-bottom:1px solid #000}
+.screen{padding:22px 15px 28px}
+.lbl{font:12px/1.4 monospace;color:#8a939b;text-align:center;padding:8px}
+.pick-go{display:flex;align-items:center;justify-content:center;background:var(--accent);
+  color:var(--on-accent);border:none;border-radius:999px;font-size:16px;font-weight:600;
+  padding:15px 0;width:100%;letter-spacing:2px;box-shadow:0 6px 16px rgba(162,211,50,.18);margin-top:6px}
+.pick-go-arrow{margin-left:8px;opacity:.72;letter-spacing:0}
+.pick-clear{text-align:center;font-size:12px;color:var(--ink-4);padding:12px 0 4px}
+.pick-foot{text-align:center;font-size:10.5px;color:var(--ink-4);padding-top:12px}
+</style></head><body>
+<div>
+  <div class="lbl">pick 页底部按钮</div>
+  <div class="phone">
+    <div class="navbar">这顿想吃啥</div>
+    <div class="screen">
+      <div class="pick-go">今天吃森么<span class="pick-go-arrow">→</span></div>
+      <div class="pick-clear">清除已选</div>
+      <div class="pick-foot">选的只影响这一次，不会存成固定口味</div>
+    </div>
+  </div>
+</div>
+</body></html>

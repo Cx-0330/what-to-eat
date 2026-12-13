@@ -1,0 +1,32 @@
+{
+  "name": "@local/menu-extract",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "把商家电子菜单的录屏 MP4 识别成「今天吃森么」的 dishes 16 字段 CSV 草稿，并提供证据帧复核。",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/zh.json",
+    "locale/en.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  }
+}

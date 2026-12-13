@@ -1,0 +1,19 @@
+{
+  "name": "what-to-eat",
+  "version": "0.1.0",
+  "private": true,
+  "description": "今天吃森么 · 校园选餐决策小程序（原生 + 云开发）",
+  "scripts": {
+    "check:menu": "py tools/check_menu.py data/菜单模板.csv",
+    "check:static": "node tools/static_check.js",
+    "test:engine": "node tools/test_recommend.js",
+    "test:page": "node tools/test_page_flow.js",
+    "test:ugc": "node tools/test_ugc.js",
+    "test:cloud": "node tools/test_ugc_cloud.js",
+    "test:extract": "py tools/test_extract_menu.py",
+    "test": "node tools/static_check.js && node tools/test_recommend.js && node tools/test_page_flow.js && node tools/test_ugc.js && node tools/test_ugc_cloud.js && py tools/test_extract_menu.py",
+    "gen:demo": "node tools/gen_demo_dishes.js",
+    "avatar": "py tools/make_avatar.py"
+  },
+  "comment": "本文件仅用于记录常用命令。小程序本身走微信原生构建，不依赖 npm；cloudfunctions/initDb 的依赖由云函数侧安装。"
+}

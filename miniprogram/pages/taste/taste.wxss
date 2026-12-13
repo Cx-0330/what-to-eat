@@ -1,0 +1,151 @@
+/* 口味设置页 —— 408 深色主题 */
+
+/* 进度条 */
+.progress-wrap {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24rpx;
+  padding: 0 8rpx;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 8rpx;
+  background: var(--line);
+  border-radius: 4rpx;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4rpx;
+  transition: width 0.25s ease;
+}
+
+.progress-text {
+  margin-left: 16rpx;
+  font-size: 24rpx;
+  color: var(--ink-4);
+  min-width: 80rpx;
+  text-align: right;
+}
+
+/* 题目 */
+.q-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 10rpx;
+  line-height: 1.45;
+  /* 左侧霓虹竖条，408 的 .blk h2 手法 */
+  border-left: 4rpx solid var(--accent);
+  padding-left: 16rpx;
+}
+
+.q-desc {
+  font-size: 25rpx;
+  color: var(--ink-3);
+  line-height: 1.65;
+  margin-bottom: 28rpx;
+  padding-left: 20rpx;
+}
+
+/* 选项 */
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -8rpx;
+}
+
+.opt {
+  position: relative;
+  margin: 8rpx;
+  padding: 18rpx 28rpx;
+  border-radius: 40rpx;
+  background: var(--chip);
+  border: 2rpx solid transparent;
+  transition: all 0.15s ease;
+}
+
+.opt--on {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+
+.opt-text {
+  font-size: 27rpx;
+  color: var(--ink-3);
+}
+
+.opt--on .opt-text {
+  color: var(--accent-soft);
+  font-weight: 500;
+}
+
+.opt-tick {
+  font-size: 24rpx;
+  color: var(--accent);
+  margin-left: 8rpx;
+}
+
+/* 底部导航 —— 用 margin 而非 gap，兼容 iOS 14.5 以下的 WKWebView */
+.nav {
+  display: flex;
+  align-items: center;
+  margin-top: 32rpx;
+}
+
+.nav .btn {
+  margin-left: 16rpx;
+}
+
+.nav .btn:first-child {
+  margin-left: 0;
+}
+
+.btn {
+  flex: 1;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  padding: 20rpx 0;
+  line-height: 1.4;
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--ink-3);
+  border: 2rpx solid var(--line);
+}
+
+.btn--ghost[disabled] {
+  color: var(--ink-4);
+  opacity: 0.5;
+}
+
+.btn--skip {
+  background: transparent;
+  color: var(--ink-4);
+  font-size: 26rpx;
+  flex: 0 0 auto;
+  padding-left: 24rpx;
+  padding-right: 24rpx;
+}
+
+.foot {
+  text-align: center;
+  padding: 32rpx 16rpx 0;
+}
+
+/* 勾选标记横向轻滑入：keyframe 在全局 app.wxss，wx:if 每次新建节点天然重播 */
+.opt-tick { animation: tickIn 0.24s ease-out both; }

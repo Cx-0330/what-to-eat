@@ -1,0 +1,197 @@
+/* 全局样式 —— 408 工作台深色主题同款配色
+ *
+ * 色值来源：C:\Users\Lenovo\Desktop\408\build_daily_html.py 与 render_daily.py 的
+ * PALETTE_FROZEN（字面量真源），不是凭印象估的：
+ *   页底   #141619 (ABYSS_2)      卡片面 #222529 (CARD)
+ *   头版   #1c1e21 (ABYSS)        低一层 #1e2126 (CARD_2 / .slot.muted)
+ *   正文   #e3e5e6 (MIST)         明细   #c6ccd2
+ *   次要   #929ba3 (MUTED)        最弱   #727b84 (FAINT)
+ *   分割线 #3a4149                强调   #a2d332 (NEON)
+ *   胶囊   #262a30 (NEUTRAL_BG)   苔藓   #4b6b3f (MOSS)
+ *   猩红   #d82b22                成功   #4dbd7a
+ *   霓虹底上的字 #141619（408 的 .pill 就是 background:var(--c); color:#141619）
+ */
+
+page {
+  --bg: #141619;          /* 页底：深渊再深一档 */
+  --card: #222529;        /* 常规卡面 */
+  --card-2: #1e2126;      /* 低一层卡面 */
+  --chip: #262a30;        /* 胶囊/次级块 */
+  --ink: #e3e5e6;         /* 正文：雾气冷白 */
+  --ink-2: #c6ccd2;       /* 明细文字 */
+  --ink-3: #929ba3;       /* 次要文字 */
+  --ink-4: #727b84;       /* 最弱文字 */
+  --accent: #a2d332;      /* 霓虹黄绿，强调 */
+  --accent-soft: #c6e57e; /* 霓虹提亮版，用于选中文字 */
+  --accent-bg: #26310f;   /* 霓虹暗底块，用于选中态 */
+  --moss: #4b6b3f;        /* 苔藓幽绿 */
+  --line: #3a4149;        /* 分割线 */
+  --ok: #4dbd7a;
+  --warn: #ef8a8a;
+  --warn-bg: #3a2222;
+  --on-accent: #141619;   /* 霓虹/亮底上的字 */
+
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue',
+               'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+.container {
+  padding: 32rpx 32rpx 64rpx;
+  box-sizing: border-box;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 24rpx;
+  padding: 32rpx;
+  border: 1rpx solid var(--line);
+  margin-bottom: 24rpx;
+}
+
+.title {
+  font-size: 40rpx;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 8rpx;
+}
+
+.subtitle {
+  font-size: 26rpx;
+  color: var(--ink-3);
+  margin-bottom: 24rpx;
+}
+
+.hint {
+  font-size: 24rpx;
+  color: var(--ink-4);
+  line-height: 1.7;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row-label {
+  color: var(--ink-3);
+  font-size: 26rpx;
+}
+
+.row-value {
+  color: var(--ink-2);
+  font-size: 26rpx;
+  font-weight: 500;
+  max-width: 60%;
+  text-align: right;
+  word-break: break-all;
+}
+
+.dot {
+  display: inline-block;
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  margin-right: 8rpx;
+  vertical-align: middle;
+}
+
+.dot--ok { background: var(--ok); }
+.dot--bad { background: var(--warn); }
+.dot--wait { background: var(--ink-4); }
+
+.logo {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 20rpx;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+/* ───────────────────────────────────────────────────────────────
+ * 动效层：只追加动画，不动上面任何色值 / 布局规则
+ *
+ * 为什么不引第三方动画库：原生小程序没有 DOM、不跑前端那套
+ * requestAnimationFrame 动画框架，Vant Weapp 也没有通用入场动画组件；
+ * 平台原生能力就是 WXSS 的 @keyframes + transition + hover-class。
+ * 这里写的是「配置」，不是重新实现一套动画引擎 —— 没新增依赖、
+ * 没复制任何库代码，全部是平台自带能力的编排。
+ *
+ * 【动画形式（第二次调整，2026-11-04）】
+ * 上一版是「上浮淡入 + 持续循环呼吸 / 漂浮」，本人不喜欢，已整体换成
+ * 「一次性横向轻滑淡入，进场即静止」：所有入场从左侧 24~40rpx 滑到位，
+ * 播完就停。全站不再有任何 infinite 循环动画（logo 漂浮、按钮呼吸光晕、
+ * 状态点呼吸、加载呼吸全部删除），只保留点击缩放这类即时反馈。
+ *
+ * 一条硬约束：入场动画挂外层容器，点击缩放挂里层元素。同一个元素上
+ * animation 的 transform 优先级高于 hover 的 transform，叠一起会导致
+ * 「点下去没反应」。所以 .rise / .swap-* 与 .tap--hover 永远分开。
+ * ─────────────────────────────────────────────────────────────── */
+
+/* 1. 入场：横向轻滑淡入，--1..--4 做错峰 */
+@keyframes slideInX {
+  from { opacity: 0; transform: translateX(-40rpx); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.rise { animation: slideInX 0.46s cubic-bezier(0.22, 0.8, 0.28, 1) both; }
+.rise--1 { animation-delay: 0.07s; }
+.rise--2 { animation-delay: 0.14s; }
+.rise--3 { animation-delay: 0.21s; }
+.rise--4 { animation-delay: 0.28s; }
+
+/* 2. 结果切换：两个同效果、不同名字的关键帧。
+   小程序里同一节点反复 setData 不会重建，animation 也就不会重播；
+   在 compute() 里来回切 swap-a / swap-b，animation-name 一变即重播。 */
+@keyframes popInA {
+  from { opacity: 0; transform: translateX(-28rpx) scale(0.98); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes popInB {
+  from { opacity: 0; transform: translateX(-28rpx) scale(0.98); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+.swap-a { animation: popInA 0.4s cubic-bezier(0.22, 0.8, 0.28, 1) both; }
+.swap-b { animation: popInB 0.4s cubic-bezier(0.22, 0.8, 0.28, 1) both; }
+
+/* 3. 展开面板：同样横向轻滑（配合 wx:if，节点每次新建，天然重播） */
+@keyframes panelIn {
+  from { opacity: 0; transform: translateX(-20rpx); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.slide-down { animation: panelIn 0.26s ease-out both; }
+
+/* 4. 列表项错峰：带横向位移版（用于只读列表，别和 hover 缩放叠用） */
+@keyframes itemIn {
+  from { opacity: 0; transform: translateX(-24rpx); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.item-in { animation: itemIn 0.36s ease-out both; }
+
+/* 5. 纯淡入：只动 opacity，可以和 hover 的 transform 共存 */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.fade-in { animation: fadeIn 0.34s ease-out both; }
+
+/* 5b. 勾选标记横向轻滑入（口味页 / 筛选页共用，放全局避免跨页失效） */
+@keyframes tickIn {
+  from { opacity: 0; transform: translateX(-12rpx); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* 6. 轻点反馈：所有可点元素共用基类，hover-class 只写缩放。
+   这是唯一保留的「动」——它是按下去的即时反馈，不是装饰性循环动画。 */
+.tap { transition: transform 0.16s ease, box-shadow 0.2s ease; }
+.tap--hover { transform: scale(0.96); }
+

@@ -1,0 +1,9 @@
+{
+  "name": "initDb",
+  "version": "1.1.0",
+  "description": "一次性创建 dishes / shops / users / tastes / records 五个集合",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

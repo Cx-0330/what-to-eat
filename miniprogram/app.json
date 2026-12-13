@@ -1,0 +1,31 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/pick/pick",
+    "pages/recommend/recommend",
+    "pages/publish/publish",
+    "pages/my/my",
+    "pages/review/review",
+    "pages/admin/admin"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#1c1e21",
+    "navigationBarTitleText": "今天吃森么",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#141619",
+    "backgroundColorTop": "#1c1e21",
+    "backgroundColorBottom": "#141619"
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于选择店铺位置，之后可按距离推荐附近的美食"
+    }
+  },
+  "requiredPrivateInfos": [
+    "chooseLocation"
+  ],
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

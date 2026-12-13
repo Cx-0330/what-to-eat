@@ -1,0 +1,9 @@
+{
+  "name": "resetDishes",
+  "version": "1.0.0",
+  "description": "删除 dishes 里的旧菜单：scope=legacy 只删旧示例 d0xx，scope=all 清空整个集合",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
